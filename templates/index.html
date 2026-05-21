@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rodrigo Jaquet — Marketing Digital en Oberá</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #D4785C;
+            --accent-hover: #C0684C;
+            --accent-light: #FDF0EB;
+            --dark: #1E1E24;
+            --body: #3A3A42;
+            --muted: #6B7280;
+            --border: #E5E7EB;
+            --bg: #FCFCFD;
+            --card: #FFFFFF;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--body);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Typography ─────────────────────────── */
+        .heading-xl {
+            font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -0.02em;
+            color: var(--dark);
+        }
+        .heading-lg {
+            font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.01em;
+            color: var(--dark);
+        }
+        .heading-md {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        .body-lg { font-size: 1.125rem; color: var(--muted); }
+        .body-base { font-size: 1rem; color: var(--body); }
+
+        /* ── Glass card ─────────────────────────── */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0,0,0,0.04);
+            border-radius: 20px;
+        }
+
+        /* ── Buttons ────────────────────────────── */
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+            padding: 0.85rem 1.8rem;
+            border-radius: 9999px;
+            transition: all 0.25s;
+            box-shadow: 0 4px 16px rgba(212,120,92,0.3);
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(212,120,92,0.4);
+        }
+        .btn-outline {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: transparent;
+            color: var(--dark);
+            font-weight: 600;
+            padding: 0.85rem 1.8rem;
+            border-radius: 9999px;
+            border: 1.5px solid var(--border);
+            transition: all 0.25s;
+        }
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ── Cards ──────────────────────────────── */
+        .feature-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 2rem;
+            transition: all 0.3s;
+        }
+        .feature-card:hover {
+            box-shadow: 0 12px 40px rgba(0,0,0,0.06);
+            transform: translateY(-3px);
+        }
+
+        /* ── Module cards ───────────────────────── */
+        .module-card {
+            background: var(--card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            width: 100%;
+        }
+        .module-card:hover,
+        .module-card:focus-visible {
+            border-color: var(--accent);
+            box-shadow: 0 8px 28px rgba(212,120,92,0.12);
+            outline: none;
+        }
+        .module-card.active {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        /* ── Step indicator ─────────────────────── */
+        .step-indicator {
+            display: flex; align-items: center; gap: 0.5rem;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.5rem;
+        }
+        .step-indicator::before {
+            content: '';
+            display: block;
+            width: 28px;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* ── Chart wrappers ─────────────────────── */
+        .chart-box {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            height: 320px;
+        }
+
+        /* ── WhatsApp button ────────────────────── */
+        .wpp-btn {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #25D366;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 12px 22px;
+            border-radius: 9999px;
+            box-shadow: 0 6px 24px rgba(37,211,102,0.35);
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        .wpp-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 10px 32px rgba(37,211,102,0.45);
+        }
+        @media (max-width: 640px) {
+            .wpp-btn span.label { display: none; }
+            .wpp-btn { padding: 12px; }
+        }
+
+        /* ── Chat widget ────────────────────────── */
+        .chat-toggle {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 40;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: var(--dark);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+        .chat-toggle:hover {
+            background: var(--accent);
+            transform: scale(1.06);
+        }
+        .chat-panel {
+            position: fixed;
+            bottom: 90px;
+            right: 24px;
+            z-index: 50;
+            width: 380px;
+            max-width: 92vw;
+            height: 480px;
+            max-height: 70vh;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        /* ── Form inputs ────────────────────────── */
+        .form-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background: #fff;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(212,120,92,0.1);
+        }
+
+        /* ── Toast notification ─────────────────── */
+        .toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            padding: 1rem 1.8rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            animation: toastIn 0.4s ease-out;
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!--  NAVIGATION                                                         -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <nav class="fixed top-0 w-full z-30 bg-white/85 backdrop-blur-lg border-b border-gray-100/60">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="#inicio" class="font-bold text-xl tracking-tight text-[#1E1E24]">
+                RODRIGO<span class="text-[#D4785C]">JAQUET</span>
+            </a>
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-[#6B7280]">
+                <a href="#solucion" class="hover:text-[#D4785C] transition-colors">Sistema Base</a>
+                <a href="#modulos" class="hover:text-[#D4785C] transition-colors">Módulos Extra</a>
+                <a href="#inversion" class="hover:text-[#D4785C] transition-colors">Inversión</a>
+                <a href="#contacto" class="hover:text-[#D4785C] transition-colors">Contacto</a>
+            </div>
+            <a href="#contacto" class="btn-primary text-sm !py-2.5 !px-5">
+                Hablar con Rodrigo
+            </a>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!--  HERO SECTION                                                       -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section id="inicio" class="pt-28 pb-16 md:pt-36 md:pb-24">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="max-w-4xl mx-auto text-center">
+                <span class="step-indicator mx-auto justify-center">Consultor de Marketing Digital · Oberá, Misiones</span>
+                <h1 class="heading-xl mt-3 mb-6">
+                    Convertí tu negocio en una<br>
+                    <span class="text-[#D4785C]">máquina de ventas digital</span>
+                </h1>
+                <p class="text-lg md:text-xl text-[#6B7280] max-w-2xl mx-auto mb-10">
+                    No hacemos "publicidad linda". Construimos sistemas automatizados que generan resultados
+                    reales, medibles y predecibles. Cada peso invertido, trazado.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <a href="#contacto" class="btn-primary text-lg">
+                        Quiero más información
+                    </a>
+                    <a href="https://wa.me/5493755289382" target="_blank" rel="noopener" class="btn-outline text-lg">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                        Escribime por WhatsApp
+                    </a>
+                </div>
+
+                <!-- Trust badges -->
+                <div class="flex flex-wrap justify-center gap-6 mt-14">
+                    <div class="glass-card px-5 py-3 flex items-center gap-3">
+                        <span class="text-2xl">📈</span>
+                        <div class="text-left">
+                            <p class="text-xs text-[#6B7280]">Objetivo</p>
+                            <p class="font-semibold text-sm text-[#1E1E24]">Más Ventas</p>
+                        </div>
+                    </div>
+                    <div class="glass-card px-5 py-3 flex items-center gap-3">
+                        <span class="text-2xl">⚙️</span>
+                        <div class="text-left">
+                            <p class="text-xs text-[#6B7280]">Enfoque</p>
+                            <p class="font-semibold text-sm text-[#1E1E24]">Automatización</p>
+                        </div>
+                    </div>
+                    <div class="glass-card px-5 py-3 flex items-center gap-3">
+                        <span class="text-2xl">🤝</span>
+                        <div class="text-left">
+                            <p class="text-xs text-[#6B7280]">Compromiso</p>
+                            <p class="font-semibold text-sm text-[#1E1E24]">Resultados Compartidos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!--  EL DESAFÍO                                                         -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section class="py-16 bg-[#F9F9FB]">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center mb-8">
+                <span class="step-indicator mx-auto justify-center">Contexto</span>
+                <h2 class="heading-lg mt-2">El desafío local</h2>
+            </div>
+            <div class="bg-white rounded-2xl p-8 md:p-10 border border-gray-100 shadow-sm">
+                <p class="body-lg leading-relaxed">
+                    En <strong>Oberá</strong>, la competencia crece y el comportamiento del cliente cambió.
+                    El que no tiene presencia digital moderna pierde terreno todos los días. Mi sistema
+                    base convierte tu negocio en una estructura que <strong>atrae, califica y convierte
+                    clientes las 24 horas</strong>, sin que tengas que perseguirlos manualmente ni
+                    depender de "ver quién entra al local".
+                </p>
+                <div class="grid grid-cols-3 gap-6 mt-8 text-center">
+                    <div>
+                        <p class="text-3xl font-extrabold text-[#D4785C]">24/7</p>
+                        <p class="text-sm text-[#6B7280] mt-1">Operación continua</p>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-extrabold text-[#D4785C]">100%</p>
+                        <p class="text-sm text-[#6B7280] mt-1">Trazabilidad</p>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-extrabold text-[#D4785C]">0</p>
+                        <p class="text-sm text-[#6B7280] mt-1">Persecución manual</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!--  SISTEMA BASE — LA MÁQUINA                                          -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section id="solucion" class="py-20 md:py-28">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span class="step-indicator mx-auto justify-center">Servicio Base · 3 Meses</span>
+                <h2 class="heading-lg mt-2">La Máquina de Ventas</h2>
+                <p class="body-lg mt-3 max-w-xl mx-auto">
+                    Tres pilares que trabajan juntos para generar leads calificados y convertirlos en clientes.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-10 items-start">
+                <!-- Left: Features -->
+                <div class="space-y-5">
+                    <div class="feature-card group">
+                        <div class="flex gap-4">
+                            <span class="text-2xl flex-shrink-0">🌐</span>
+                            <div>
+                                <h3 class="heading-md mb-1">Landing Page de Conversión</h3>
+                                <p class="text-[#6B7280] text-sm leading-relaxed">
+                                    Diseñada con un solo objetivo: convertir visitantes en leads o ventas.
+                                    Optimizada para velocidad, mobile-first y con CTAs estratégicos.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="feature-card group">
+                        <div class="flex gap-4">
+                            <span class="text-2xl flex-shrink-0">📣</span>
+                            <div>
+                                <h3 class="heading-md mb-1">Pauta Publicitaria Estratégica</h3>
+                                <p class="text-[#6B7280] text-sm leading-relaxed">
+                                    Gestión de Meta Ads (Facebook e Instagram) segmentada al
+                                    público de Oberá y alrededores. Creatividades testeables,
+                                    audiences optimizadas.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="feature-card group">
+                        <div class="flex gap-4">
+                            <span class="text-2xl flex-shrink-0">📊</span>
+                            <div>
+                                <h3 class="heading-md mb-1">Medición y Transparencia</h3>
+                                <p class="text-[#6B7280] text-sm leading-relaxed">
+                                    Tracking completo: sabrás exactamente de dónde viene cada lead y
+                                    cuánto cuesta. Reporte mensual con métricas claras y accionables.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Chart -->
+                <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+                    <h4 class="text-center font-semibold text-[#6B7280] text-sm mb-2">
+                        Proyección de Crecimiento — Primeros 3 Meses
+                    </h4>
+                    <p class="text-center text-xs text-[#9CA3AF] mb-4">Leads / Ventas potenciales acumulados</p>
+                    <div class="chart-box">
+                        <canvas id="projectionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!--  MÓDULOS EXTRA                                                      -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section id="modulos" class="py-20 md:py-28 bg-[#F9F9FB]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-14">
+                <span class="step-indicator mx-auto justify-center">Opcionales</span>
+                <h2 class="heading-lg mt-2">Módulos de Crecimiento Avanzado</h2>
+                <p class="body-lg mt-3 max-w-xl mx-auto">
+                    Potenciá tu negocio con herramientas de nivel corporativo. Seleccionalos para ver su impacto.
+                </p>
+            </div>
+
+            <!-- Module selector -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+                <button onclick="selectModule('n8n')" class="module-card" id="btn-n8n">
+                    <span class="text-2xl block mb-2">🤖</span>
+                    <h3 class="font-semibold text-[#1E1E24]">Automatización n8n</h3>
+                    <p class="text-xs text-[#6B7280] mt-1">Ahorro masivo de tiempo en tareas repetitivas</p>
+                </button>
+                <button onclick="selectModule('workflow')" class="module-card" id="btn-workflow">
+                    <span class="text-2xl block mb-2">📋</span>
+                    <h3 class="font-semibold text-[#1E1E24]">Flujos de Trabajo</h3>
+                    <p class="text-xs text-[#6B7280] mt-1">Orden interno con Trello, Notion o Asana</p>
+                </button>
+                <button onclick="selectModule('organic')" class="module-card" id="btn-organic">
+                    <span class="text-2xl block mb-2">📱</span>
+                    <h3 class="font-semibold text-[#1E1E24]">Contenido Orgánico</h3>
+                    <p class="text-xs text-[#6B7280] mt-1">Presencia semanal activa sin depender de ads</p>
+                </button>
+                <button onclick="selectModule('chatbot')" class="module-card" id="btn-chatbot">
+                    <span class="text-2xl block mb-2">💬</span>
+                    <h3 class="font-semibold text-[#1E1E24]">Chatbot Inteligente</h3>
+                    <p class="text-xs text-[#6B7280] mt-1">Respuestas 24/7 y calificación automática de leads</p>
+                </button>
+            </div>
+
+            <!-- Module detail panel -->
+            <div id="module-detail" class="bg-white rounded-2xl border border-gray-100 p-8 shadow-sm hidden">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="flex-1">
+                        <h4 id="detail-title" class="text-2xl font-bold text-[#1E1E24] mb-3">
+                            Seleccioná un módulo para ver más
+                        </h4>
+                        <p id="detail-desc" class="text-[#6B7280] mb-4 leading-relaxed">
+                            Cada módulo complementa el sistema base y acelera resultados.
+                        </p>
+                        <span id="detail-benefit" class="inline-block bg-[#FDF0EB] text-[#D4785C] font-semibold px-4 py-2 rounded-full text-sm"></span>
+                    </div>
+                    <div class="flex-1 w-full flex justify-center">
+                        <div class="chart-box" style="height:240px">
+                            <canvas id="moduleChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!--  INVERSIÓN                                                          -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section id="inversion" class="py-20 md:py-28">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="text-center mb-14">
+                <span class="step-indicator mx-auto justify-center">Inversión</span>
+                <h2 class="heading-lg mt-2">Esquema transparente</h2>
+                <p class="body-lg mt-3 max-w-lg mx-auto">
+                    Yo gano si vos ganás. Sin costos ocultos ni letra chica.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Plan card -->
+                <div class="bg-white rounded-2xl border-2 border-[#D4785C] p-8 relative overflow-hidden shadow-lg">
+                    <div class="absolute top-0 right-0 bg-[#D4785C] text-white px-5 py-1.5 text-xs font-bold rounded-bl-xl uppercase tracking-wider">
+                        Plan Inicial · 3 Meses
+                    </div>
+                    <h3 class="text-xl font-bold text-[#1E1E24] mb-1">Servicios Profesionales</h3>
+                    <div class="mt-4 mb-6">
+                        <span class="text-5xl font-black text-[#1E1E24]">$400</span>
+                        <span class="text-lg text-[#6B7280] font-medium"> USD/mes</span>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-start gap-2 text-[#3A3A42] text-sm">
+                            <span class="text-green-500 mt-0.5 flex-shrink-0">✓</span>
+                            Gestión completa de pauta publicitaria (Meta Ads)
+                        </li>
+                        <li class="flex items-start gap-2 text-[#3A3A42] text-sm">
+                            <span class="text-green-500 mt-0.5 flex-shrink-0">✓</span>
+                            Desarrollo y optimización de Landing Page
+                        </li>
+                        <li class="flex items-start gap-2 text-[#3A3A42] text-sm">
+                            <span class="text-green-500 mt-0.5 flex-shrink-0">✓</span>
+                            Reporte mensual de métricas y resultados
+                        </li>
+                        <li class="flex items-start gap-2 text-[#3A3A42] text-sm">
+                            <span class="text-green-500 mt-0.5 flex-shrink-0">✓</span>
+                            Ajustes quincenales de estrategia
+                        </li>
+                    </ul>
+                    <a href="#contacto" class="btn-primary w-full justify-center">
+                        Quiero este plan
+                    </a>
+                </div>
+
+                <!-- Bonus card -->
+                <div class="bg-[#1E1E24] text-white rounded-2xl p-8 flex flex-col justify-center shadow-lg">
+                    <h3 class="text-xl font-bold text-[#D4785C] mb-2">Bono por Resultados</h3>
+                    <p class="text-[#9CA3AF] italic mb-6">"Si vos ganás, yo gano"</p>
+                    <p class="leading-relaxed mb-6 text-[#D1D5DB]">
+                        Establecemos una <strong class="text-white">meta de ventas real y medible</strong>.
+                        Al alcanzarla, se aplica un bono pre-definido. Esto garantiza que mi interés está
+                        100% alineado con tu facturación.
+                    </p>
+                    <div class="bg-white/8 rounded-xl p-4 border border-white/15">
+                        <p class="text-sm text-[#9CA3AF]">
+                            Ejemplo: Al alcanzar X ventas mensuales o $Y de facturación atribuible al sistema,
+                            se dispara el bono acordado. Sin sorpresas.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!--  CONTACTO — FORMULARIO                                              -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section id="contacto" class="py-20 md:py-28 bg-[#F9F9FB]">
+        <div class="max-w-3xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <span class="step-indicator mx-auto justify-center">Contacto</span>
+                <h2 class="heading-lg mt-2">Coordinemos una reunión</h2>
+                <p class="body-lg mt-3">
+                    Dejame tus datos y te escribo en menos de 24 horas para armar una reunión sin compromiso.
+                    O si preferís, <a href="https://wa.me/5493755289382" target="_blank" rel="noopener" class="text-[#D4785C] font-semibold underline">mandame un WhatsApp</a>.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-gray-100 p-8 md:p-10 shadow-sm">
+                <form id="contact-form" class="space-y-5">
+                    <div class="grid sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="nombre" class="block text-sm font-semibold text-[#1E1E24] mb-1.5">
+                                Nombre completo <span class="text-[#D4785C]">*</span>
+                            </label>
+                            <input type="text" id="nombre" name="nombre" class="form-input" placeholder="Ej: Carlos Gómez" required>
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-semibold text-[#1E1E24] mb-1.5">
+                                Email <span class="text-[#D4785C]">*</span>
+                            </label>
+                            <input type="email" id="email" name="email" class="form-input" placeholder="Ej: carlos@negocio.com" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="telefono" class="block text-sm font-semibold text-[#1E1E24] mb-1.5">
+                            Teléfono / WhatsApp
+                        </label>
+                        <input type="tel" id="telefono" name="telefono" class="form-input" placeholder="Ej: +54 9 3755 123456">
+                    </div>
+                    <div>
+                        <label for="mensaje" class="block text-sm font-semibold text-[#1E1E24] mb-1.5">
+                            Contame sobre tu negocio <span class="text-[#D4785C]">*</span>
+                        </label>
+                        <textarea id="mensaje" name="mensaje" rows="4" class="form-input resize-y"
+                            placeholder="Ej: Tengo una ferretería en Oberá y quiero vender más online..."
+                            required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary w-full justify-center text-base" id="submit-btn">
+                        Enviar mensaje
+                    </button>
+                    <p class="text-xs text-[#9CA3AF] text-center mt-3">
+                        Tus datos se envían directamente al email de Rodrigo. No se almacenan en ningún otro lado.
+                    </p>
+                </form>
+            </div>
+
+            <!-- Direct contact cards -->
+            <div class="grid sm:grid-cols-2 gap-4 mt-8">
+                <a href="mailto:jaquetrodrigo15@gmail.com" class="feature-card flex items-center gap-4 !p-5 hover:border-[#D4785C] group cursor-pointer no-underline">
+                    <span class="text-2xl group-hover:scale-110 transition-transform">📧</span>
+                    <div>
+                        <p class="font-semibold text-[#1E1E24] text-sm">Email directo</p>
+                        <p class="text-xs text-[#6B7280]">jaquetrodrigo15@gmail.com</p>
+                    </div>
+                </a>
+                <a href="https://wa.me/5493755289382" target="_blank" rel="noopener" class="feature-card flex items-center gap-4 !p-5 hover:border-green-400 group cursor-pointer no-underline">
+                    <span class="text-2xl group-hover:scale-110 transition-transform">💬</span>
+                    <div>
+                        <p class="font-semibold text-[#1E1E24] text-sm">WhatsApp</p>
+                        <p class="text-xs text-[#6B7280]">+54 9 3755 289382</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!--  FOOTER                                                             -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <footer class="py-10 border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 text-center text-sm text-[#9CA3AF]">
+            <p class="font-semibold text-[#1E1E24] mb-2">Rodrigo Jaquet</p>
+            <p>Consultor de Marketing Digital · Oberá, Misiones, Argentina</p>
+            <p class="mt-1">© 2026 — Todos los derechos reservados</p>
+        </div>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!--  WHATSAPP FLOATING BUTTON                                           -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <a href="https://wa.me/5493755289382" target="_blank" rel="noopener" class="wpp-btn" title="Escribime por WhatsApp">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        <span class="label">Consultame por WhatsApp</span>
+    </a>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!--  CHATBOT WIDGET                                                     -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <button class="chat-toggle" id="chat-toggle" aria-label="Abrir chat" title="Chatear con el asistente">
+        <svg id="chat-icon-open" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+        </svg>
+        <svg id="chat-icon-close" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+    </button>
+
+    <div class="chat-panel hidden" id="chat-panel">
+        <!-- Header -->
+        <div class="bg-[#1E1E24] text-white px-5 py-3.5 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 bg-green-400 rounded-full animate-pulse"></span>
+                <div>
+                    <h3 class="font-semibold text-sm">Asistente de Rodrigo</h3>
+                    <p class="text-xs text-gray-400">Responde en segundos</p>
+                </div>
+            </div>
+            <button id="chat-close" class="text-gray-400 hover:text-white transition-colors">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <!-- Messages -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-4 bg-[#F9F9FB]" id="chat-messages">
+            <div class="flex justify-start">
+                <div class="bg-white border border-gray-200 text-[#3A3A42] rounded-2xl rounded-tl-none px-4 py-2.5 max-w-[85%] shadow-sm text-sm">
+                    ¡Hola! Soy el asistente virtual de Rodrigo. ¿Tenés dudas sobre la propuesta, los servicios o el plan de $400 USD?
+                </div>
+            </div>
+        </div>
+        <!-- Input -->
+        <div class="p-3 bg-white border-t border-gray-100 flex items-center gap-2 flex-shrink-0">
+            <input type="text" id="chat-input"
+                class="flex-1 bg-[#F9F9FB] border border-gray-200 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:border-[#D4785C] focus:ring-2 focus:ring-[#FDF0EB] transition-all"
+                placeholder="Escribí tu pregunta...">
+            <button id="chat-send"
+                class="bg-[#D4785C] hover:bg-[#C0684C] text-white w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!--  SCRIPTS                                                            -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <script>
+    // ── Module data ────────────────────────────────────────────────────────
+    const moduleData = {
+        n8n: {
+            title: "Automatización Avanzada con n8n",
+            desc: "Conectamos tus apps (WhatsApp, Gmail, Excel, CRM) para que los datos fluyan solos. Eliminamos el error humano y recuperás horas de trabajo que hoy perdés copiando y pegando información entre sistemas.",
+            benefit: "⏱ Recuperás +15 horas semanales",
+            chartData: [40, 60],
+            chartLabel: "Distribución de Tareas"
+        },
+        workflow: {
+            title: "Organización y Flujos (Sistemas)",
+            desc: "Implementamos Trello, Notion o Asana para que tu equipo sepa exactamente qué hacer con cada nuevo lead. No más prospectos olvidados en chats de WhatsApp ni oportunidades perdidas por desorden.",
+            benefit: "🎯 0% de leads perdidos",
+            chartData: [90, 10],
+            chartLabel: "Efectividad de Seguimiento"
+        },
+        organic: {
+            title: "Creación de Contenido Orgánico",
+            desc: "Planificamos y creamos contenido que conecta con la gente de Oberá. Mantenemos tu comunidad activa y confiada entre cada campaña de pago. Construcción de marca a largo plazo.",
+            benefit: "📈 Crecimiento de comunidad fiel",
+            chartData: [70, 30],
+            chartLabel: "Confianza de Audiencia"
+        },
+        chatbot: {
+            title: "Chatbot Inteligente 24/7",
+            desc: "Un asistente que nunca duerme: responde precios y horarios, califica al cliente automáticamente, y solo te deriva los contactos que ya están listos para comprar. Ahorro total en filtrado.",
+            benefit: "⚡ Respuesta inmediata, siempre",
+            chartData: [100, 0],
+            chartLabel: "Disponibilidad del Servicio"
+        }
+    };
+
+    let moduleChartInstance = null;
+
+    function selectModule(key) {
+        const data = moduleData[key];
+        const detail = document.getElementById('module-detail');
+        detail.classList.remove('hidden');
+
+        // Update active button state
+        document.querySelectorAll('.module-card').forEach(b => b.classList.remove('active'));
+        document.getElementById('btn-' + key).classList.add('active');
+
+        document.getElementById('detail-title').textContent = data.title;
+        document.getElementById('detail-desc').textContent = data.desc;
+        document.getElementById('detail-benefit').textContent = data.benefit;
+
+        // Update chart
+        const ctx = document.getElementById('moduleChart').getContext('2d');
+        if (moduleChartInstance) moduleChartInstance.destroy();
+
+        moduleChartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: [data.chartLabel, 'Restante'],
+                datasets: [{
+                    data: data.chartData,
+                    backgroundColor: ['#D4785C', '#EDF2F4'],
+                    borderWidth: 0,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, padding: 16, font: { size: 11 } } }
+                },
+                cutout: '65%'
+            }
+        });
+
+        detail.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // ── Projection chart ───────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+        const ctx = document.getElementById('projectionChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Inicio', 'Mes 1', 'Mes 2', 'Mes 3'],
+                datasets: [{
+                    label: 'Leads / Ventas Potenciales',
+                    data: [5, 25, 60, 110],
+                    borderColor: '#D4785C',
+                    backgroundColor: 'rgba(212,120,92,0.08)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#D4785C',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 9
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#F3F4F6' },
+                        ticks: { font: { size: 10 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 10 } }
+                    }
+                }
+            }
+        });
+    });
+
+    // ── Contact form ───────────────────────────────────────────────────────
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('submit-btn');
+        const originalText = btn.textContent;
+        btn.textContent = 'Enviando...';
+        btn.disabled = true;
+
+        const payload = {
+            nombre:   document.getElementById('nombre').value.trim(),
+            email:    document.getElementById('email').value.trim(),
+            telefono: document.getElementById('telefono').value.trim(),
+            mensaje:  document.getElementById('mensaje').value.trim()
+        };
+
+        try {
+            const res = await fetch('/api/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            showToast(data.ok ? 'success' : 'error', data.ok ? data.message : data.error);
+            if (data.ok) document.getElementById('contact-form').reset();
+        } catch (err) {
+            showToast('error', 'Error de conexión. ¿Está corriendo el servidor?');
+        }
+
+        btn.textContent = originalText;
+        btn.disabled = false;
+    });
+
+    // ── Toast ──────────────────────────────────────────────────────────────
+    function showToast(type, message) {
+        const existing = document.querySelector('.toast');
+        if (existing) existing.remove();
+
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.style.background = type === 'success' ? '#10B981' : '#EF4444';
+        toast.style.color = '#fff';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+
+    // ── Chatbot ────────────────────────────────────────────────────────────
+    (function() {
+        const toggle = document.getElementById('chat-toggle');
+        const close  = document.getElementById('chat-close');
+        const panel  = document.getElementById('chat-panel');
+        const input  = document.getElementById('chat-input');
+        const send   = document.getElementById('chat-send');
+        const msgs   = document.getElementById('chat-messages');
+        const iconOpen  = document.getElementById('chat-icon-open');
+        const iconClose = document.getElementById('chat-icon-close');
+
+        let open = false;
+
+        function setOpen(val) {
+            open = val;
+            panel.classList.toggle('hidden', !open);
+            iconOpen.classList.toggle('hidden', open);
+            iconClose.classList.toggle('hidden', !open);
+            if (open) setTimeout(() => input.focus(), 150);
+        }
+
+        toggle.addEventListener('click', () => setOpen(!open));
+        close.addEventListener('click', () => setOpen(false));
+
+        function append(text, sender) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex ' + (sender === 'user' ? 'justify-end' : 'justify-start');
+
+            const bubble = document.createElement('div');
+            bubble.className = sender === 'user'
+                ? 'bg-[#D4785C] text-white rounded-2xl rounded-tr-none px-4 py-2.5 max-w-[85%] shadow-sm text-sm'
+                : 'bg-white border border-gray-200 text-[#3A3A42] rounded-2xl rounded-tl-none px-4 py-2.5 max-w-[85%] shadow-sm text-sm';
+            bubble.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            wrapper.appendChild(bubble);
+            msgs.appendChild(wrapper);
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        function showLoading() {
+            const id = 'loading-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex justify-start';
+            div.innerHTML = `<div class="bg-white border border-gray-200 rounded-2xl rounded-tl-none px-5 py-3 shadow-sm flex gap-1.5">
+                <span class="w-2 h-2 bg-gray-300 rounded-full animate-bounce"></span>
+                <span class="w-2 h-2 bg-gray-300 rounded-full animate-bounce" style="animation-delay:0.1s"></span>
+                <span class="w-2 h-2 bg-gray-300 rounded-full animate-bounce" style="animation-delay:0.2s"></span>
+            </div>`;
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+            return id;
+        }
+
+        function removeLoading(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        async function handleSend() {
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            append(text, 'user');
+
+            const loadingId = showLoading();
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+                const data = await res.json();
+                removeLoading(loadingId);
+                append(data.reply || 'No entendí eso, ¿podés reformularlo?', 'bot');
+            } catch (err) {
+                removeLoading(loadingId);
+                append("Error de conexión. Escribime por WhatsApp: +54 9 3755 289382", 'bot');
+            }
+        }
+
+        send.addEventListener('click', handleSend);
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleSend();
+        });
+    })();
+    </script>
+</body>
+</html>
