@@ -10,4 +10,16 @@ Cada consulta se guarda en SQLite antes del aviso de Gmail. Definí CRM_DB con l
 
 Para activar avisos y confirmaciones configurá GMAIL_APP_PASSWORD para la cuenta de Rodrigo indicada en server.py. Nunca guardes claves en Git. Verificá la recepción con un envío controlado y comprobá que los datos sobrevivan a un reinicio antes de lanzar.
 
-La selección de servicio sustituye el chat comercial anterior. Los videos de static son ejemplos animados sin audio. El acceso directo a WhatsApp abre la conversación y no crea una ficha en el CRM.
+## MONTI
+
+1. En el entorno del servidor agregá GEMINI_API_KEY y reiniciá el servicio. El modelo por defecto es gemini-3.1-flash-lite. Podés cambiarlo con GEMINI_MODEL. La aplicación lee variables de entorno directamente.
+2. Entrá a /crm con el usuario admin y elegí Configurar MONTI. Editá el tono, la información comercial y las respuestas rápidas. Solo incluí datos públicos.
+3. Guardá un borrador y probá preguntas. Marcá Probar directamente con Gemini para verificar la clave incluso con una pregunta rápida. Comprobá que la fuente indicada sea Gemini.
+4. Publicá cuando estés conforme. Recargá la página pública y abrí el chat. Las preguntas rápidas usan coincidencia exacta sin tildes ni puntuación. Las demás consultas usan Gemini y pueden generar costos. Si falta la clave, solo funcionan las rápidas.
+5. El botón Pedir propuesta lleva al formulario. La última pregunta queda como texto editable. El historial de hasta tres intercambios se adjunta solo si el visitante da su consentimiento. El acceso directo a WhatsApp no genera una ficha.
+
+El panel administra instrucciones y contenido de referencia sin modificar los pesos del modelo. Gemini recibe la configuración pública y hasta tres intercambios previos. MONTI no recibe las notas internas. Tratá el historial compartido como texto aportado por el visitante. Configurá cuotas de Gemini y límites de solicitudes en el proxy para /api/chat. El límite interno por IP aplica por proceso.
+
+La presentación con audio se reproduce a pedido en Ver video. Los ejemplos de servicio siguen disponibles por separado.
+
+Ejecutá python -m unittest -v test_monti para verificar la publicación, el consentimiento y la integración simulada.

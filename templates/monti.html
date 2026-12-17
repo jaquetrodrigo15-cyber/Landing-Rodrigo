@@ -1,0 +1,21 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MONTI · Montaña Lab</title>
+<style>
+body{margin:4vh auto;padding:18px;max-width:1080px;background:#f3eee6;color:#292c30;font:16px/1.5 system-ui}a,b{color:#a9473d}h1{letter-spacing:-2px;font-size:42px;margin:14px 0}form{display:grid;grid-template-columns:1.6fr 1fr;align-items:start;gap:18px}section{background:white;border-radius:18px;padding:24px;min-width:0}textarea,input:not([type=checkbox]){width:100%;box-sizing:border-box;border:1px solid #bebbb6;border-radius:10px;padding:12px;margin:6px 0 16px;font:inherit;resize:vertical}button{cursor:pointer;padding:13px 18px;background:#292c30;color:white;border:0;border-radius:22px;margin:6px 0;font-weight:bold}button[value=publish]{background:#a9473d}output{display:block;white-space:pre-wrap;margin:12px 0;overflow-wrap:anywhere}small{display:block;margin:8px 0}@media(max-width:760px){form{display:block}section{margin-bottom:12px}}
+</style><a href="/crm">← Consultas</a><h1>Entrenar a MONTI</h1>
+<p>El borrador es privado. Al publicar, MONTI usará estas instrucciones y respuestas en las próximas consultas. Escribí solo información que puedas compartir con clientes.</p>
+<form><input type="hidden" name="token" value="{{token}}"><section>
+<label><b>01 · Cómo habla</b><textarea rows="4" name="guide" maxlength="2000" required>{{cfg.guide}}</textarea></label>
+<label><b>02 · Qué sabe de tu negocio</b><textarea rows="6" name="knowledge" maxlength="5000" required>{{cfg.knowledge}}</textarea></label>
+<label><b>03 · Preguntas rápidas</b><small>Una por línea. Separá pregunta y respuesta con |. Las primeras cinco aparecen como botones. Hasta 250 caracteres por pregunta y 750 por respuesta.</small><textarea rows="10" name="faq" maxlength="5000" required>{{cfg.faq}}</textarea></label>
+<button value="save">Guardar borrador</button> <button value="publish">Publicar cambios</button><output id="state">{{'Hay cambios pendientes.' if pending else 'Versión publicada.'}}</output></section>
+<section><b>Probá el borrador</b><p>{{model}}<br>{{'Clave configurada · probá la conexión' if configured else 'Falta GEMINI_API_KEY · solo respuestas rápidas'}}</p><label>Pregunta de ejemplo<input name="question" maxlength="500" value="¿Cuánto cuesta?"></label><label><input type="checkbox" name="force"> Probar directamente con Gemini</label><br><button value="test">Probar respuesta</button><output id="answer" aria-live="polite"></output><small>La prueba usa los cambios en pantalla. No crea una consulta ni publica el borrador.</small></section></form>
+<script>
+const form=document.querySelector('form');
+form.onsubmit=async e=>{
+ e.preventDefault();const action=e.submitter.value,body=new FormData(form),out=document.querySelector(action==='test'?'#answer':'#state');
+ body.set('action',action);out.textContent='Procesando…';e.submitter.disabled=true;
+ try{const r=await fetch('/crm/monti',{method:'POST',body}),data=await r.json();out.textContent=data.error||data.message||data.source+' · '+data.reply}
+ catch{out.textContent='No se pudo completar la acción. Revisá la conexión o actualizá la sesión.'}
+ finally{e.submitter.disabled=false}
+}
+</script></html>

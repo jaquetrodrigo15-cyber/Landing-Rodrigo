@@ -12,14 +12,14 @@ section{padding:85px 6%}.row{gap:7%;align-items:center}.row>*{flex:1;min-width:0
 <div class="hero"><small>AI · Digital · Software</small>
 <h1>Transformamos<br>ideas en soluciones<br><em>inteligentes.</em></h1>
 <p>Diseñamos sitios web, automatizamos tareas con IA y creamos software a medida para que tu negocio pueda crecer.</p>
-<div class="actions"><a class="btn" href="#contacto">Contanos qué necesitás ↗</a><button class="play" id="demo"><span>▶</span> Ver demo</button></div>
+<div class="actions"><a class="btn" href="#contacto">Contanos qué necesitás ↗</a><button class="play" id="demo"><span>▶</span> Ver video · 20 s</button></div>
 <div class="art"><canvas aria-hidden="true"></canvas></div><button id="motion" aria-label="Pausar animación">Ⅱ</button></div></div>
 <section class="row" id="servicios"><div><small>Servicios</small><h2>¿Qué querés mejorar?</h2><p>Elegí una opción para ver un ejemplo en 8 segundos.</p>
 <button class="choice" aria-pressed="true">Responder consultas a tiempo</button><button class="choice" aria-pressed="false">Recibir reservas desde mi web</button><button class="choice" aria-pressed="false">Ordenar pedidos y stock</button></div>
 <div><video muted playsinline controls preload="metadata" src="../static/0.mp4#t=0.1"></video><p id="detail" aria-live="polite"></p><a class="red" href="#contacto"><b>Quiero algo así ↗</b></a></div></section>
 <section class="dark" id="proceso"><small>Cómo trabajamos</small><h2>De la idea al primer uso</h2><div class="row"><div><h3>01 · Diagnóstico</h3><p>Nos contás dónde perdés tiempo o ventas. Juntos elegimos qué resolver primero.</p></div><div><h3>02 · Propuesta</h3><p>Te mostramos una solución con alcance, plazos y presupuesto para que decidas.</p></div><div><h3>03 · Lanzamiento</h3><p>Probamos con tu equipo, ponemos la solución en marcha y medimos el resultado.</p></div></div></section>
 <section class="row top" id="contacto"><div><small>Contacto</small><h2>Contanos qué<br><em>necesitás.</em></h2><p>Con una frase alcanza. Te escribimos por correo para coordinar el próximo paso.</p><a id="wa" class="red" href="https://wa.me/5493755289382"><b>Prefiero hablar por WhatsApp ↗</b></a></div>
-<form method="post"><label>Tu nombre<input name="nombre" autocomplete="name" maxlength="100" required></label><label>Tu correo<input name="email" autocomplete="email" type="email" maxlength="254" required></label><label>¿Qué querés hacer?<select name="area"><option>Necesito orientación</option><option>Automatizar consultas</option><option>Crear una web</option><option>Desarrollar software</option></select></label><label>Contanos sobre tu negocio<textarea rows="3" required maxlength="1900" name="mensaje" placeholder="Tengo un taller y quiero organizar los turnos."></textarea></label><p>Usaremos estos datos para responder tu consulta.</p><button>Enviar consulta ↗</button><p role="status"></p></form></section>
+<form method="post"><label>Tu nombre<input name="nombre" autocomplete="name" maxlength="100" required></label><label>Tu correo<input name="email" autocomplete="email" type="email" maxlength="254" required></label><label>¿Qué querés hacer?<select name="area"><option>Necesito orientación</option><option>Automatizar consultas</option><option>Crear una web</option><option>Desarrollar software</option></select></label><label>Contanos sobre tu negocio<textarea rows="3" required maxlength="1900" name="mensaje" placeholder="Tengo un taller y quiero organizar los turnos."></textarea></label><label hidden id="attach"><input type="checkbox" name="consent" value="yes"> Adjuntar los últimos tres intercambios con MONTI a mi consulta</label><p>Usaremos estos datos para responder tu consulta.</p><button>Enviar consulta ↗</button><p role="status"></p></form></section>
 <footer>© Montaña Lab · Oberá, Misiones<a href="mailto:jaquetrodrigo15@gmail.com">jaquetrodrigo15@gmail.com ↗</a><a href="#">Volver arriba ↑</a></footer>
 <script>
 const $=s=>document.querySelector(s), c=$('canvas'),g=c.getContext('2d'),pause=$('#motion');
@@ -45,8 +45,54 @@ function show(i){choices.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));$(
 $('#detail').textContent=desc[0];choices.forEach((b,i)=>b.onclick=()=>show(i));$('#demo').onclick=()=>show(0);
 $('#wa').onclick=()=>{$('#wa').href='https://wa.me/5493755289382?text='+encodeURIComponent('Hola Montaña Lab. '+form.area.value+'. '+form.mensaje.value)};
 form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button'),msg=form.querySelector('[role]'),data=Object.fromEntries(new FormData(form));if(!data.nombre.trim()||!data.mensaje.trim()){msg.textContent='Completá tu nombre y tu consulta.';return}
+if(data.consent==='yes')data.conversation=turns.map((v,i)=>(i%2?'MONTI · ':'Visitante · ')+v).join('\n');
 b.disabled=true;msg.textContent='Enviando…';data.mensaje=data.area+' · '+data.mensaje;
 try{let r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let result=await r.json();if(!result.ok){msg.textContent=result.error;b.disabled=false;return}form.innerHTML='<h3 role="status">¡Recibimos tu consulta!</h3><p>Te vamos a contactar por correo.</p>'}catch{msg.textContent='No pudimos confirmar el envío. Probá de nuevo o escribinos por WhatsApp.';b.disabled=false}}
-</script></html>
+</script><style>
+#launch{position:fixed;bottom:18px;right:18px;z-index:3;box-shadow:0 5px 25px #292c3033}#motion{bottom:90px}
+#chat{padding:0;position:fixed;inset:auto 14px 14px auto;margin:0;border:none;border-radius:22px;width:min(395px,calc(100vw - 28px));color:#292c30;box-shadow:0 15px 60px #292c3044}
+#chat[open]{display:flex;flex-direction:column;max-height:88dvh}#chat::backdrop,#film::backdrop{background:#19191a70}#chat header{background:#292c30;color:white;padding:12px 18px}#chat button,#film button{font-size:14px;padding:11px 14px}#log{min-height:130px;overflow:auto;background:#f3eee6;padding:14px;flex:1}#log p{background:white;border-radius:12px;margin:6px 0;padding:10px;font-size:15px;overflow-wrap:anywhere;white-space:pre-line}#log .mine{background:#a9473d;color:white;margin-left:24px}#log button{background:none;color:#95392f;border:1px solid #a9473d;margin:3px;text-align:left}#talk{display:flex;gap:6px;padding:10px}#talk input{min-width:0;margin:0;font-size:16px}#chat footer{padding:0 14px 14px;gap:10px}#chat aside{font-size:12px;padding:8px 14px}#attach[hidden]{display:none}#attach input{display:inline;width:auto}#film{background:#292c30;border:0;padding:8px;border-radius:22px;width:min(960px,95vw)}#film video{max-height:74dvh}#film div{display:flex;justify-content:space-between;padding:6px}body>footer{padding-bottom:96px}
+</style>
+<button id="launch">✦ Hablá con MONTI</button>
+<dialog id="film" aria-label="Presentación de Montaña Lab"><video controls playsinline preload="none" src="../static/montana.mp4" aria-label="De la montaña al circuito. MONTI responde sobre reservas y registra la consulta con permiso."></video><div><button id="ask">Probar MONTI</button><button id="closeFilm">Cerrar ×</button></div></dialog>
+<dialog id="chat" aria-label="MONTI"><header><strong>✦ MONTI · Asistente IA</strong><button id="exitChat" aria-label="Cerrar chat">×</button></header>
+<aside>Las preguntas abiertas y los últimos mensajes pueden enviarse a Google Gemini. Evitá datos sensibles. La IA puede equivocarse.</aside>
+<div id="log" role="log"><p>¡Hola! Soy MONTI. ¿Qué querés resolver en tu negocio?</p><div id="quick"></div></div>
+<form id="talk"><input aria-label="Tu pregunta" maxlength="500" required placeholder="Escribí tu pregunta…"><button>Enviar</button></form>
+<footer><button id="proposal">Pedir propuesta</button><a href="https://wa.me/5493755289382">WhatsApp ↗</a></footer></dialog>
+<script>
+const dialog=$('#chat'),film=$('#film'),movie=film.querySelector('video'),logBox=$('#log'),talk=$('#talk'),turns=[];
+const localFAQ={"¿Qué servicios ofrecen?": "Hacemos sitios web, automatizaciones con IA y software a medida. ¿Qué tarea te gustaría simplificar?", "¿Cuánto cuesta?": "El presupuesto depende del alcance. Tocá Pedir propuesta y contanos qué necesitás.", "¿Cómo los contacto?": "Podés escribirnos por WhatsApp o dejar tu correo en Pedir propuesta.", "¿Hacen páginas web?": "Sí, armamos páginas para captar consultas, vender servicios o recibir turnos. ¿Cuál sería tu objetivo?"};
+const offline=location.protocol==='file:';
+function bubble(s,mine=false){let p=document.createElement('p');p.textContent=s;if(mine)p.className='mine';logBox.append(p);logBox.scrollTop=logBox.scrollHeight;return p}
+async function openChat(){
+ dialog.showModal();
+ try{
+ const questions=offline?Object.keys(localFAQ):(await (await fetch('/api/chat')).json()).questions;
+ $('#quick').replaceChildren();
+ questions.forEach(q=>{let b=document.createElement('button');b.textContent=q;b.onclick=()=>send(q);$('#quick').append(b)})
+ }catch{bubble('No pude cargar las preguntas. Podés escribirnos por WhatsApp.')}
+}
+$('#launch').onclick=openChat;$('#exitChat').onclick=()=>dialog.close();
+$('#demo').onclick=()=>{video.pause();film.showModal();movie.currentTime=0;movie.play().catch(()=>{})};
+$('#closeFilm').onclick=()=>film.close();film.onclose=()=>movie.pause();$('#ask').onclick=()=>{film.close();openChat()};
+talk.onsubmit=e=>{e.preventDefault();send(talk.querySelector('input').value.trim())};
+let busy=false;
+async function send(q){
+ if(busy||!q)return;busy=true;talk.querySelector('input').value='';bubble(q,true);
+ const p=bubble('Un momento…');
+ try{
+ let data=offline?{reply:localFAQ[q]||'En esta vista previa podés usar las preguntas rápidas. Las consultas abiertas requieren el servidor con Gemini.'}:await (await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,history:turns.slice(-6)})})).json();
+ if(!data.reply)throw Error();p.textContent=data.reply;turns.push(q,data.reply);if(turns.length>6)turns.splice(0,2)
+ }catch{p.textContent='No pude conectarme. Probá de nuevo o escribinos por WhatsApp.'}
+ finally{busy=false;logBox.scrollTop=logBox.scrollHeight}
+}
+$('#proposal').onclick=()=>{
+ dialog.close();location.hash='contacto';
+ if(form.mensaje){if(!form.mensaje.value&&turns.length)form.mensaje.value=turns[turns.length-2];$('#attach').hidden=!turns.length;form.nombre.focus()}
+}
+</script>
+</html>
+
 
 

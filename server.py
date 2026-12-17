@@ -1,3 +1,4 @@
+import json, monti
 import os, sqlite3, secrets, re, smtplib
 from contextlib import closing
 from datetime import datetime
@@ -6,7 +7,7 @@ from email.mime.multipart import MIMEMultipart
 from flask import Flask, request, jsonify, render_template, abort, redirect, session
 
 app = Flask(__name__)
-app.config.update(MAX_CONTENT_LENGTH=16384, SESSION_COOKIE_SAMESITE="Strict",
+app.config.update(MAX_CONTENT_LENGTH=65536, SESSION_COOKIE_SAMESITE="Strict",
                   SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32))
 GMAIL_USER = "jaquetrodrigo15@gmail.com"
 GMAIL_PASSWORD = os.getenv("GMAIL_APP_PASSWORD")
@@ -21,6 +22,8 @@ def database():
         id INTEGER PRIMARY KEY, fecha TEXT DEFAULT CURRENT_TIMESTAMP,
         nombre TEXT, email TEXT, telefono TEXT, mensaje TEXT,
         estado TEXT DEFAULT 'Nueva', notas TEXT DEFAULT '')""")
+    db.execute("""CREATE TABLE IF NOT EXISTS conversations(
+        lead INTEGER PRIMARY KEY, body TEXT NOT NULL)""")
     return db
 
 
@@ -41,8 +44,11 @@ def contact():
             or not re.fullmatch(r"[a-zA-Z0-9._+%-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", email)):
         return jsonify(ok=False, error="Revisá el nombre, el correo y la consulta."), 400
     with closing(database()) as db, db:
-        db.execute("INSERT INTO leads(nombre,email,telefono,mensaje) VALUES(?,?,?,?)",
+        cursor = db.execute("INSERT INTO leads(nombre,email,telefono,mensaje) VALUES(?,?,?,?)",
                    (nombre,email,telefono,mensaje))
+        if data.get("consent") == "yes" and data.get("conversation", "").strip():
+            db.execute("INSERT INTO conversations VALUES(?,?)",
+                       (cursor.lastrowid, data["conversation"][:6000]))
     if GMAIL_PASSWORD:
         notify(nombre,email,telefono,mensaje)
     return jsonify(ok=True)
@@ -109,6 +115,31 @@ Montaña Lab | Oberá, Misiones
         app.logger.warning("Consulta guardada. Falló el aviso por correo.")
 
 
+@app.route("/api/chat", methods=["GET", "POST"])
+def chat():
+    with closing(database()) as db:
+        cfg = monti.config(db)
+    if request.method == "GET":
+        return jsonify(questions=[q for q, _ in monti.pairs(cfg)][:5])
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("message"), str):
+        abort(400)
+    question = data["message"].strip()
+    if not 1 <= len(question) <= 500:
+        abort(400)
+    if not monti.allow(request.remote_addr):
+        return jsonify(reply="Esperá un minuto antes de volver a escribir."), 429
+    return jsonify(monti.answer(cfg, question, monti.history(data.get("history"))))
+
+
+@app.after_request
+def private(response):
+    if request.path.startswith(("/crm", "/api/chat")):
+        response.headers.update({"Cache-Control":"no-store", "X-Frame-Options":"DENY"})
+    return response
+
+
+@app.route("/crm/monti", methods=["GET","POST"])
 @app.route("/crm", methods=["GET","POST"])
 def crm():
     password = os.getenv("CRM_PASSWORD")
@@ -119,6 +150,29 @@ def crm():
             (auth.password or "").encode(), password.encode()):
         return "Acceso privado", 401, {"WWW-Authenticate": 'Basic realm="Montana Lab"'}
     token = session.setdefault("csrf", secrets.token_hex(24))
+    if request.path == "/crm/monti":
+        with closing(database()) as db, db:
+            draft = monti.config(db, "draft")
+            live = monti.config(db)
+            if request.method == "POST":
+                if request.form.get("token") != token:
+                    abort(403)
+                draft = {key: request.form.get(key, "").strip() for key in monti.DEFAULT}
+                if not monti.valid(draft) or sum(map(len,draft.values())) > 12000:
+                    return jsonify(error="Revisá las preguntas y respuestas. Usá una por línea con el separador | y completá todos los campos."), 400
+                action = request.form.get("action")
+                if action == "test":
+                    q = request.form.get("question", "").strip()[:500]
+                    if not q:
+                        return jsonify(error="Escribí una pregunta para probar."), 400
+                    return jsonify(monti.answer(draft, q, force=request.form.get("force") == "on"))
+                if action not in ("save", "publish"):
+                    abort(400)
+                for slot in (["draft","live"] if action == "publish" else ["draft"]):
+                    db.execute("INSERT OR REPLACE INTO monti VALUES(?,?)", (slot,json.dumps(draft)))
+                return jsonify(message="Publicado en la landing." if action=="publish" else "Borrador guardado.")
+        return render_template("monti.html", cfg=draft, token=token, pending=draft!=live,
+                               model=monti.MODEL, configured=bool(os.getenv("GEMINI_API_KEY")))
     with closing(database()) as db, db:
         if request.method == "POST":
             if request.form.get("token") != token or request.form.get("estado") not in STAGES:
@@ -126,7 +180,7 @@ def crm():
             db.execute("UPDATE leads SET estado=?, notas=? WHERE id=?",
                        (request.form["estado"], request.form["notas"][:3000],request.form["id"]))
             return redirect("/crm#fila"+str(int(request.form["id"])))
-        rows = db.execute("SELECT * FROM leads ORDER BY id DESC").fetchall()
+        rows = db.execute("SELECT leads.*, conversations.body FROM leads LEFT JOIN conversations ON lead=id ORDER BY id DESC").fetchall()
     return render_template("crm.html", rows=rows, stages=STAGES, token=token), 200, {
         "Cache-Control":"no-store", "X-Frame-Options":"DENY"}
 
