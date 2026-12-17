@@ -14,6 +14,30 @@ section{padding:85px 6%}.row{gap:7%;align-items:center}.row>*{flex:1;min-width:0
 <p>Diseñamos sitios web, automatizamos tareas con IA y creamos software a medida para que tu negocio pueda crecer.</p>
 <div class="actions"><a class="btn" href="#contacto">Contanos qué necesitás ↗</a><button class="play" id="demo"><span>▶</span> Ver video · 20 s</button></div>
 <div class="art"><canvas aria-hidden="true"></canvas></div><button id="motion" aria-label="Pausar animación">Ⅱ</button></div></div>
+<style>
+#story{padding:0;background:#222629;color:white;height:245svh}
+#scene{position:sticky;top:0;height:100svh;display:flex;justify-content:center;align-items:center;gap:5vw;padding:0 6vw}
+#scene>div{width:30vw}#scene small{color:#efad98}#scene h2{font-size:clamp(34px,3.6vw,70px)}#scene p{color:#ece6df;min-height:5em}
+#scene figure{margin:0;width:min(53vw,118svh)}#scrub{aspect-ratio:16/9;background:#f3eee6}
+#rail{height:3px;background:#ffffff30;margin:20px 0 12px}#progress{height:100%;background:#efad98;transform-origin:left;transform:scaleX(0)}
+#scene figcaption{display:flex;justify-content:space-between;align-items:center;font-size:14px}#watch{color:white}#watch span{border-color:#ffffff60}
+#scene a{text-decoration:underline;text-underline-offset:4px}#scene #skip{font-size:14px;display:inline-block;margin:14px 0}
+#story.reduced{height:auto}#story.reduced #scene{position:static;height:auto;padding-block:64px}
+@media(max-width:850px) and (orientation:portrait){
+#scene{flex-direction:column;gap:15px;padding:0 5vw 60px}#scene>div,#scene figure{width:100%}#scene figure{max-width:76svh}
+#scene h2{margin:10px 0;font-size:clamp(26px,7.6vw,42px)}#scene p{font-size:15px;margin:6px 0;min-height:4.7em}#scene button{padding:10px 14px}#scene #skip{margin-left:12px}#scene #watch{padding:0}#rail{margin:12px 0}
+}
+@media(max-height:550px) and (orientation:landscape){ #scene{gap:3vw;padding:0 4vw 30px}#scene>div{width:40vw}#scene h2{font-size:23px;margin:6px 0}#scene small,#scene p{display:none}#scene figure{width:min(45vw,110svh)}#scene button{padding:9px;font-size:13px}#scene #skip{display:block}#rail{margin:6px}#scene figcaption{font-size:11px}#scene #watch{padding:0}}
+</style>
+<section id="story" aria-label="Montaña Lab en movimiento">
+<div id="scene"><div><small id="chapter">01 / 04 · La idea</small>
+<h2>De una pregunta<br>a un proyecto</h2>
+<p id="caption">¿Cuánto tiempo dedicás a responder las mismas consultas cada día?</p>
+<button id="consult">Preguntale a MONTI ↗</button><span> &nbsp; </span><a id="skip" href="#servicios">Saltar a servicios ↓</a></div>
+<figure><video muted playsinline id="scrub" preload="none" data-src="../static/recorrido.mp4" aria-hidden="true"></video>
+<div id="rail"><div id="progress"></div></div>
+<figcaption><span id="hint">Seguí bajando ↓</span><button id="watch" class="play"><span>▶</span> Ver con sonido</button></figcaption></figure></div></section>
+
 <section class="row" id="servicios"><div><small>Servicios</small><h2>¿Qué querés mejorar?</h2><p>Elegí una opción para ver un ejemplo en 8 segundos.</p>
 <button class="choice" aria-pressed="true">Responder consultas a tiempo</button><button class="choice" aria-pressed="false">Recibir reservas desde mi web</button><button class="choice" aria-pressed="false">Ordenar pedidos y stock</button></div>
 <div><video muted playsinline controls preload="metadata" src="../static/0.mp4#t=0.1"></video><p id="detail" aria-live="polite"></p><a class="red" href="#contacto"><b>Quiero algo así ↗</b></a></div></section>
@@ -40,7 +64,7 @@ let fade=g.createLinearGradient(0,0,315,0);fade.addColorStop(0,'#f3eee6');fade.a
 function tick(now){if(!moving)return;if(now-last>55){t+=.018;draw();last=now}requestAnimationFrame(tick)}
 function toggle(){pause.textContent=moving?'Ⅱ':'▶';pause.ariaLabel=moving?'Pausar animación':'Activar animación';if(moving)requestAnimationFrame(tick)}
 pause.onclick=()=>{moving=!moving;toggle()};window.onresize=draw;draw();toggle();
-const video=$('video'),form=$('form'),choices=document.querySelectorAll('.choice'),desc=['Automatización con IA · Clasificá consultas y avisale a ventas cuando haya un presupuesto pendiente.','Desarrollo web · Mostrá horarios disponibles y confirmá turnos sin intercambiar mensajes.','Software a medida · Conectá los pedidos con el inventario y el seguimiento de entregas.'];
+const video=$('#servicios video'),form=$('form'),choices=document.querySelectorAll('.choice'),desc=['Automatización con IA · Clasificá consultas y avisale a ventas cuando haya un presupuesto pendiente.','Desarrollo web · Mostrá horarios disponibles y confirmá turnos sin intercambiar mensajes.','Software a medida · Conectá los pedidos con el inventario y el seguimiento de entregas.'];
 function show(i){choices.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));$('#detail').textContent=desc[i];form.area.selectedIndex=i+1;video.src='../static/'+i+'.mp4';video.play().catch(()=>{});video.scrollIntoView({block:'center'})}
 $('#detail').textContent=desc[0];choices.forEach((b,i)=>b.onclick=()=>show(i));$('#demo').onclick=()=>show(0);
 $('#wa').onclick=()=>{$('#wa').href='https://wa.me/5493755289382?text='+encodeURIComponent('Hola Montaña Lab. '+form.area.value+'. '+form.mensaje.value)};
@@ -57,12 +81,12 @@ try{let r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'app
 <dialog id="film" aria-label="Presentación de Montaña Lab"><video controls playsinline preload="none" src="../static/montana.mp4" aria-label="De la montaña al circuito. MONTI responde sobre reservas y registra la consulta con permiso."></video><div><button id="ask">Probar MONTI</button><button id="closeFilm">Cerrar ×</button></div></dialog>
 <dialog id="chat" aria-label="MONTI"><header><strong>✦ MONTI · Asistente IA</strong><button id="exitChat" aria-label="Cerrar chat">×</button></header>
 <aside>Las preguntas abiertas y los últimos mensajes pueden enviarse a Google Gemini. Evitá datos sensibles. La IA puede equivocarse.</aside>
-<div id="log" role="log"><p>¡Hola! Soy MONTI. ¿Qué querés resolver en tu negocio?</p><div id="quick"></div></div>
+<div id="log" role="log"><p>¡Hola! Soy MONTI. Preguntame sobre servicios, costos o cómo trabajamos. No necesitás dejar tus datos.</p><div id="quick"></div></div>
 <form id="talk"><input aria-label="Tu pregunta" maxlength="500" required placeholder="Escribí tu pregunta…"><button>Enviar</button></form>
 <footer><button id="proposal">Pedir propuesta</button><a href="https://wa.me/5493755289382">WhatsApp ↗</a></footer></dialog>
 <script>
 const dialog=$('#chat'),film=$('#film'),movie=film.querySelector('video'),logBox=$('#log'),talk=$('#talk'),turns=[];
-const localFAQ={"¿Qué servicios ofrecen?": "Hacemos sitios web, automatizaciones con IA y software a medida. ¿Qué tarea te gustaría simplificar?", "¿Cuánto cuesta?": "El presupuesto depende del alcance. Tocá Pedir propuesta y contanos qué necesitás.", "¿Cómo los contacto?": "Podés escribirnos por WhatsApp o dejar tu correo en Pedir propuesta.", "¿Hacen páginas web?": "Sí, armamos páginas para captar consultas, vender servicios o recibir turnos. ¿Cuál sería tu objetivo?"};
+const localFAQ={"¿Qué servicios ofrecen?": "Creamos páginas web para recibir consultas, automatizaciones con IA para responder preguntas repetidas y software a medida para organizar pedidos, turnos o stock.", "¿Cuánto cuesta?": "El presupuesto depende de las funciones, las herramientas que haya que conectar y el alcance. Por ejemplo, una página de contacto y una web con reservas requieren trabajos distintos.", "¿Qué puedo automatizar?": "Podés responder preguntas frecuentes, clasificar consultas o registrar solicitudes de presupuesto. Por ejemplo, un asistente puede explicar un servicio y pasarle el pedido al equipo cuando el cliente lo solicita.", "¿Hacen páginas web?": "Sí, armamos páginas para captar consultas, vender servicios o recibir turnos. Una landing suele servir para presentar una oferta y recibir consultas en un solo lugar.", "¿Cómo inicio un proyecto?": "Tocá Pedir propuesta o escribinos por WhatsApp. Contanos qué necesitás resolver. Primero revisamos el problema y después definimos alcance, plazos y presupuesto."};
 const offline=location.protocol==='file:';
 function bubble(s,mine=false){let p=document.createElement('p');p.textContent=s;if(mine)p.className='mine';logBox.append(p);logBox.scrollTop=logBox.scrollHeight;return p}
 async function openChat(){
@@ -92,7 +116,44 @@ $('#proposal').onclick=()=>{
  if(form.mensaje){if(!form.mensaje.value&&turns.length)form.mensaje.value=turns[turns.length-2];$('#attach').hidden=!turns.length;form.nombre.focus()}
 }
 </script>
-</html>
+<script>const story=$('#story'),scene=$('#scene'),scrub=$('#scrub'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const chapters=[
+ ['01 / 04 · La idea','¿Cuánto tiempo dedicás a responder las mismas consultas cada día?'],
+ ['02 / 04 · La solución','MONTI usa la información que aprobás para explicar tus servicios al instante.'],
+ ['03 / 04 · La conversación','Tu cliente pregunta, aclara sus dudas y decide si quiere compartir la charla con tu equipo.'],
+ ['04 / 04 · El proyecto','Cuando el cliente pide una propuesta, la consulta queda en tu CRM, lista para que la retomes.']
+];
+let target=0,active=-1,visible=false,queued=false;
+function seek(){
+ if(!scrub.seeking&&Number.isFinite(scrub.duration)&&Math.abs(scrub.currentTime-target)>.035)
+   scrub.currentTime=Math.min(target,scrub.duration-.05);
+}
+function paintStory(){
+ queued=false;if(!visible)return;
+ const rect=story.getBoundingClientRect(),range=rect.height-scene.offsetHeight;
+ const fraction=reduced.matches?0:Math.min(1,Math.max(0,-rect.top/Math.max(1,range)));
+ target=reduced.matches?2.4:.25+fraction*19.65;
+ const chapter=Math.min(3,Math.floor(target/5));
+ if(chapter!==active){active=chapter;$('#chapter').textContent=chapters[chapter][0];$('#caption').textContent=chapters[chapter][1]}
+ $('#progress').style.transform='scaleX('+fraction+')';
+ $('#hint').textContent=reduced.matches?'Montaña Lab · 20 s':fraction>.97?'Servicios ↓':'Seguí bajando ↓';
+ seek()
+}
+function queueStory(){if(visible&&!queued){queued=true;requestAnimationFrame(paintStory)}}
+function motionMode(){story.classList.toggle('reduced',reduced.matches);queueStory()}
+motionMode();reduced.addEventListener('change',motionMode);
+scrub.onloadedmetadata=queueStory;scrub.onseeked=seek;
+new IntersectionObserver(([entry])=>{
+ visible=entry.isIntersecting;
+ if(visible&&!scrub.hasAttribute('src')){scrub.preload='auto';scrub.src=scrub.dataset.src}
+ queueStory()
+},{rootMargin:'280px'}).observe(story);
+addEventListener('scroll',queueStory,{passive:true});addEventListener('resize',queueStory);
+$('#watch').onclick=()=>$('#demo').click();$('#consult').onclick=openChat;
+
+</script></html>
+
+
 
 
 

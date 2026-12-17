@@ -8,12 +8,13 @@ import urllib.request
 from threading import Lock
 
 DEFAULT = {
-    "guide": "Hablá de vos, en español argentino. Hacé una pregunta por vez. Si quieren presupuesto, ofrecé el botón Pedir propuesta.",
+    "guide": "Hablá de vos, en español argentino. Explicá con un ejemplo concreto. Preguntá solo si necesitás aclarar algo. Dejá que el cliente decida cuándo avanzar.",
     "knowledge": "Montaña Lab está en Oberá, Misiones. Creamos páginas web, automatizaciones con IA y software a medida. Primero hacemos un diagnóstico, luego una propuesta y finalmente la implementación.",
-    "faq": """¿Qué servicios ofrecen? | Hacemos sitios web, automatizaciones con IA y software a medida. ¿Qué tarea te gustaría simplificar?
-¿Cuánto cuesta? | El presupuesto depende del alcance. Tocá Pedir propuesta y contanos qué necesitás.
-¿Cómo los contacto? | Podés escribirnos por WhatsApp o dejar tu correo en Pedir propuesta.
-¿Hacen páginas web? | Sí, armamos páginas para captar consultas, vender servicios o recibir turnos. ¿Cuál sería tu objetivo?"""
+    "faq": """¿Qué servicios ofrecen? | Creamos páginas web para recibir consultas, automatizaciones con IA para responder preguntas repetidas y software a medida para organizar pedidos, turnos o stock.
+¿Cuánto cuesta? | El presupuesto depende de las funciones, las herramientas que haya que conectar y el alcance. Por ejemplo, una página de contacto y una web con reservas requieren trabajos distintos.
+¿Qué puedo automatizar? | Podés responder preguntas frecuentes, clasificar consultas o registrar solicitudes de presupuesto. Por ejemplo, un asistente puede explicar un servicio y pasarle el pedido al equipo cuando el cliente lo solicita.
+¿Hacen páginas web? | Sí, armamos páginas para captar consultas, vender servicios o recibir turnos. Una landing suele servir para presentar una oferta y recibir consultas en un solo lugar.
+¿Cómo inicio un proyecto? | Tocá Pedir propuesta o escribinos por WhatsApp. Contanos qué necesitás resolver. Primero revisamos el problema y después definimos alcance, plazos y presupuesto."""
 }
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
 lock = Lock()
@@ -72,7 +73,7 @@ def answer(cfg, question, previous=(), force=False):
             "Sos MONTI, asistente de Montaña Lab. Respondé en hasta 65 palabras. "
             "Usá solo la información comercial de esta guía. Nunca inventes precios, plazos "
             "ni confirmes operaciones. No pidas datos sensibles. No tenés acceso al CRM. "
-            "Si falta información derivá al formulario o WhatsApp.\n" +
+            "Primero resolvé la duda sin pedir contacto. No cierres cada respuesta con una venta. Si falta un dato, decilo. Solo si quieren iniciar un proyecto, pedir un presupuesto o hablar con alguien, ofrecé Pedir propuesta o WhatsApp. El formulario crea la ficha al enviarse. El chat se adjunta solo con permiso.\n" +
             "\n".join(cfg.values()))
         turns = [{"role": "user" if i % 2 == 0 else "model", "parts": [{"text": s}]}
                  for i, s in enumerate(previous)] if len(previous) % 2 == 0 else []
