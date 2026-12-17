@@ -3,41 +3,47 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 *{box-sizing:border-box}body{margin:0;color:#292c30;background:#faf8f4;font:500 17px/1.55 Manrope,Arial,sans-serif}a{color:inherit;text-decoration:none}header,nav,.actions,footer,.row{display:flex;align-items:center;gap:30px}header,footer{justify-content:space-between;padding:22px 6%;border-bottom:1px solid #292c301a}header{font-size:15px}.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-1px}.red,em{color:#a9473d;font-style:normal}button,.btn{font:700 15px Manrope,Arial;cursor:pointer;padding:17px 23px;border:0;background:#a9473d;color:white;border-radius:40px;display:inline-flex;align-items:center;gap:18px;justify-content:center}button:hover,.btn:hover{background:#81362f}nav a:hover,footer a:hover{color:#a9473d}header .btn{background:#292c30;padding:13px 21px}
-.top{background:#f3eee6}.hero{position:relative;overflow:hidden;padding:clamp(80px,8vw,150px) 6% 115px;isolation:isolate}.art{position:absolute;width:61%;right:-4%;bottom:0;height:100%;z-index:-1}canvas{width:100%;height:100%}small{font-size:12px;letter-spacing:2.3px;text-transform:uppercase;font-weight:800;color:#a9473d}small:before{content:'';display:inline-block;width:33px;height:2px;background:currentColor;vertical-align:middle;margin-right:14px}
-h1,h2{letter-spacing:-.055em;line-height:1.05;margin:24px 0;font-weight:800}h1{font-size:clamp(46px,5.35vw,108px)}h2{font-size:clamp(36px,4vw,74px)}p{color:#515357;max-width:49ch}.hero p{max-width:min(42vw,490px);font-size:clamp(17px,1.35vw,23px)}.actions{margin-top:35px;flex-wrap:wrap;gap:22px}.play{background:none;color:#292c30;padding:0;gap:10px}.play:hover{background:none;color:#a9473d}.play span,#motion{border:1px solid #292c3055;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;font-size:13px}#motion{position:absolute;right:6%;bottom:25px;padding:0;background:#faf8f4;color:#292c30}
+.top{background:#f3eee6}small{font-size:12px;letter-spacing:2.3px;text-transform:uppercase;font-weight:800;color:#a9473d}small:before{content:'';display:inline-block;width:33px;height:2px;background:currentColor;vertical-align:middle;margin-right:14px}
+h1,h2{letter-spacing:-.055em;line-height:1.05;margin:24px 0;font-weight:800}h1{font-size:clamp(46px,5.35vw,108px)}h2{font-size:clamp(36px,4vw,74px)}p{color:#515357;max-width:49ch}.hero p{max-width:min(42vw,490px);font-size:clamp(17px,1.35vw,23px)}.actions{margin-top:35px;flex-wrap:wrap;gap:22px}.play{background:none;color:#292c30;padding:0;gap:10px}.play:hover{background:none;color:#a9473d}.play span{border:1px solid #292c3055;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;font-size:13px}
 section{padding:85px 6%}.row{gap:7%;align-items:center}.row>*{flex:1;min-width:0}video{width:100%;border-radius:18px;display:block;background:#292c30}.choice{background:none;color:inherit;border-radius:0;border-top:1px solid #ccc;width:100%;padding:20px 0;justify-content:space-between;text-align:left;font-size:19px}.choice:hover,.choice[aria-pressed=true]{background:none;color:#a9473d}.choice:after{content:'↗'}.choice[aria-pressed=true]:after{content:'▶';font-size:14px}#detail{min-height:3.2em}.dark{background:#292c30;color:white}.dark p{color:#ddd}.dark small{color:#efad98}h3{font-size:24px;margin-bottom:0}form{background:white;border-radius:18px;padding:30px}label{display:block;font-weight:bold;font-size:15px;margin-bottom:15px}input,textarea,select{display:block;width:100%;padding:13px;border:1px solid #ccc;border-radius:8px;font:inherit;font-weight:400;color:inherit;background:white;margin-top:6px}textarea{resize:vertical}form p,footer{font-size:14px}footer{flex-wrap:wrap}button:disabled{opacity:.65}
-@media(max-width:850px){nav{display:none}.row{display:block}.row>*+*{margin-top:28px}.hero{padding:55px 6% 0}.hero p{max-width:100%}.art{position:relative;width:116%;height:330px;margin:-12px -8% 0;right:0}.brand{font-size:16px;gap:5px}.brand svg{width:45px}header{gap:4px;padding:14px 5%}header .btn{font-size:13px;padding:11px 14px}section{padding:55px 6%}h1{font-size:9.2vw}.actions{gap:14px}.actions .btn,.play{font-size:14px}.actions .btn{padding:15px}form{padding:18px}}
+@media(max-width:850px){nav{display:none}.row{display:block}.row>*+*{margin-top:28px}.hero p{max-width:100%}.brand{font-size:16px;gap:5px}.brand svg{width:45px}header{gap:4px;padding:14px 5%}header .btn{font-size:13px;padding:11px 14px}section{padding:55px 6%}h1{font-size:9.2vw}.actions{gap:14px}.actions .btn,.play{font-size:14px}.actions .btn{padding:15px}form{padding:18px}}
+
+#story{padding:0;background:#f3eee6}
+#story:not(.reduced)::after{display:block;content:'';height:125svh}
+#scene{position:sticky;top:var(--pin,0px);display:grid;grid-template-columns:48fr 52fr;align-items:center;gap:3vw;min-height:calc(100svh - 90px);padding:50px 5% 84px}
+#scene>*{min-width:0}
+#scene h1{font-size:clamp(40px,4.54vw,105px)}
+#scene figure{margin:0}
+#scrub{aspect-ratio:16/9;background:#e7daca;box-shadow:0 12px 34px #392e2414}
+#rail{height:3px;background:#292c3025;margin:20px 0 12px}
+#progress{height:100%;background:#a9473d;transform-origin:left;transform:scaleX(0)}
+#scene figcaption{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+#skip{font-weight:700;font-size:15px}
+#skip:hover{color:#a9473d}
+#scene.reduced{position:relative}
+@media(max-width:850px){
+ #scene{display:flex;flex-direction:column;justify-content:center;gap:27px;padding:28px 6% 92px;min-height:calc(100svh - 70px)}
+ #scene>*{width:min(100%,550px)}
+ #scene h1{font-size:min(9vw,54px);margin:14px 0}
+ #scene p{font-size:16px;margin:12px 0}
+ #scene .actions{margin-top:18px}
+ #scene .btn,#skip{font-size:13px}
+ #scene .btn{padding:13px 15px}
+ #scene figcaption,#scene .play{font-size:13px}
+ #rail{margin:12px 0 8px}
+}
+@media(max-width:370px){ #scene .actions{gap:8px}#scene .btn,#skip{font-size:12px}}
 </style>
 <div class="top"><header><a class="brand" href="#"><svg width="67" height="33" viewBox="0 0 160 60" aria-hidden="true"><path fill="#a9473d" d="M0 56L34 22L40 27L68 0L96 27L106 18L122 32L132 22H145V25H133L118 40L106 29L94 41L68 17L42 44L37 40L20 56Z"/><path stroke="#a9473d" stroke-width="3" fill="none" d="M84 48H120L131 36H154M85 54H126L134 46H143"/><path fill="#292c30" d="M37 56L68 26L93 50H80L71 41L55 56Z"/><g fill="#f3eee6" stroke="#a9473d" stroke-width="3"><circle cx="145" cy="23" r="4"/><circle cx="154" cy="36" r="4"/><circle cx="143" cy="46" r="4"/></g></svg><span>MONTAÑA <em>LAB</em></span></a><nav><a href="#servicios">Servicios</a><a href="#proceso">Cómo trabajamos</a><a href="#contacto">Contacto</a></nav><a class="btn" href="https://wa.me/5493755289382">WhatsApp ↗</a></header>
-<div class="hero"><small>AI · Digital · Software</small>
+<section id="story" aria-label="Montaña Lab en movimiento"><div class="hero" id="scene">
+<div><small>AI · Digital · Software</small>
 <h1>Transformamos<br>ideas en soluciones<br><em>inteligentes.</em></h1>
 <p>Diseñamos sitios web, automatizamos tareas con IA y creamos software a medida para que tu negocio pueda crecer.</p>
-<div class="actions"><a class="btn" href="#contacto">Contanos qué necesitás ↗</a><button class="play" id="demo"><span>▶</span> Ver video · 20 s</button></div>
-<div class="art"><canvas aria-hidden="true"></canvas></div><button id="motion" aria-label="Pausar animación">Ⅱ</button></div></div>
-<style>
-#story{padding:0;background:#222629;color:white;height:245svh}
-#scene{position:sticky;top:0;height:100svh;display:flex;justify-content:center;align-items:center;gap:5vw;padding:0 6vw}
-#scene>div{width:30vw}#scene small{color:#efad98}#scene h2{font-size:clamp(34px,3.6vw,70px)}#scene p{color:#ece6df;min-height:5em}
-#scene figure{margin:0;width:min(53vw,118svh)}#scrub{aspect-ratio:16/9;background:#f3eee6}
-#rail{height:3px;background:#ffffff30;margin:20px 0 12px}#progress{height:100%;background:#efad98;transform-origin:left;transform:scaleX(0)}
-#scene figcaption{display:flex;justify-content:space-between;align-items:center;font-size:14px}#watch{color:white}#watch span{border-color:#ffffff60}
-#scene a{text-decoration:underline;text-underline-offset:4px}#scene #skip{font-size:14px;display:inline-block;margin:14px 0}
-#story.reduced{height:auto}#story.reduced #scene{position:static;height:auto;padding-block:64px}
-@media(max-width:850px) and (orientation:portrait){
-#scene{flex-direction:column;gap:15px;padding:0 5vw 60px}#scene>div,#scene figure{width:100%}#scene figure{max-width:76svh}
-#scene h2{margin:10px 0;font-size:clamp(26px,7.6vw,42px)}#scene p{font-size:15px;margin:6px 0;min-height:4.7em}#scene button{padding:10px 14px}#scene #skip{margin-left:12px}#scene #watch{padding:0}#rail{margin:12px 0}
-}
-@media(max-height:550px) and (orientation:landscape){ #scene{gap:3vw;padding:0 4vw 30px}#scene>div{width:40vw}#scene h2{font-size:23px;margin:6px 0}#scene small,#scene p{display:none}#scene figure{width:min(45vw,110svh)}#scene button{padding:9px;font-size:13px}#scene #skip{display:block}#rail{margin:6px}#scene figcaption{font-size:11px}#scene #watch{padding:0}}
-</style>
-<section id="story" aria-label="Montaña Lab en movimiento">
-<div id="scene"><div><small id="chapter">01 / 04 · La idea</small>
-<h2>De una pregunta<br>a un proyecto</h2>
-<p id="caption">¿Cuánto tiempo dedicás a responder las mismas consultas cada día?</p>
-<button id="consult">Preguntale a MONTI ↗</button><span> &nbsp; </span><a id="skip" href="#servicios">Saltar a servicios ↓</a></div>
+<div class="actions"><a class="btn" href="#contacto">Contanos qué necesitás ↗</a><a id="skip" href="#servicios">Ver servicios ↓</a></div></div>
 <figure><video muted playsinline id="scrub" preload="none" data-src="../static/recorrido.mp4" aria-hidden="true"></video>
 <div id="rail"><div id="progress"></div></div>
-<figcaption><span id="hint">Seguí bajando ↓</span><button id="watch" class="play"><span>▶</span> Ver con sonido</button></figcaption></figure></div></section>
-
+<figcaption><span id="hint">Seguí bajando ↓</span><button class="play" id="demo"><span>▶</span> Ver con sonido · 20 s</button></figcaption></figure>
+</div></section></div>
 <section class="row" id="servicios"><div><small>Servicios</small><h2>¿Qué querés mejorar?</h2><p>Elegí una opción para ver un ejemplo en 8 segundos.</p>
 <button class="choice" aria-pressed="true">Responder consultas a tiempo</button><button class="choice" aria-pressed="false">Recibir reservas desde mi web</button><button class="choice" aria-pressed="false">Ordenar pedidos y stock</button></div>
 <div><video muted playsinline controls preload="metadata" src="../static/0.mp4#t=0.1"></video><p id="detail" aria-live="polite"></p><a class="red" href="#contacto"><b>Quiero algo así ↗</b></a></div></section>
@@ -46,34 +52,17 @@ section{padding:85px 6%}.row{gap:7%;align-items:center}.row>*{flex:1;min-width:0
 <form method="post"><label>Tu nombre<input name="nombre" autocomplete="name" maxlength="100" required></label><label>Tu correo<input name="email" autocomplete="email" type="email" maxlength="254" required></label><label>¿Qué querés hacer?<select name="area"><option>Necesito orientación</option><option>Automatizar consultas</option><option>Crear una web</option><option>Desarrollar software</option></select></label><label>Contanos sobre tu negocio<textarea rows="3" required maxlength="1900" name="mensaje" placeholder="Tengo un taller y quiero organizar los turnos."></textarea></label><label hidden id="attach"><input type="checkbox" name="consent" value="yes"> Adjuntar los últimos tres intercambios con MONTI a mi consulta</label><p>Usaremos estos datos para responder tu consulta.</p><button>Enviar consulta ↗</button><p role="status"></p></form></section>
 <footer>© Montaña Lab · Oberá, Misiones<a href="mailto:jaquetrodrigo15@gmail.com">jaquetrodrigo15@gmail.com ↗</a><a href="#">Volver arriba ↑</a></footer>
 <script>
-const $=s=>document.querySelector(s), c=$('canvas'),g=c.getContext('2d'),pause=$('#motion');
-let moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,last=0;
-function draw(){
-const w=c.clientWidth,h=c.clientHeight;c.width=w*2;c.height=h*2;g.scale(2*w/850,2*h/720);
-const sun=g.createRadialGradient(555,244,0,555,244,144);sun.addColorStop(0,'#cd6750');sun.addColorStop(1,'#b54c3c');g.fillStyle=sun;g.beginPath();g.ellipse(555,244,133,133*h**-1*w*720/850,0,0,7);g.fill();
-for(let i=0;i<115;i++){
- const z=i/114;g.beginPath();
- for(let x=0;x<=850;x+=3){
- const u=x+z*120+11*Math.sin(5*z+t),peak=(a,b)=>Math.exp(-(Math.abs((u-a)/b)**1.28));
- const y=555+z*235-(1-z**1.7)*(305*peak(444,143)+146*peak(747,106)+78*peak(250,85))+Math.sin(u*.026+z*9+t)*17+Math.cos(u*.011-z*8)*28+Math.sin(u*.064+z*6)*5+Math.sin(u*.128-z*3)*2;
- g.lineTo(x,y)}
- g.lineTo(852,790);g.lineTo(0,790);g.fillStyle='#f3eee6';g.fill();g.strokeStyle=i%6?'#292c30ad':'#292c30';g.lineWidth=i%6?1:1.7;g.stroke()
-}
-let fade=g.createLinearGradient(0,0,315,0);fade.addColorStop(0,'#f3eee6');fade.addColorStop(1,'#f3eee600');g.fillStyle=fade;g.fillRect(0,0,850,720);
-}
-function tick(now){if(!moving)return;if(now-last>55){t+=.018;draw();last=now}requestAnimationFrame(tick)}
-function toggle(){pause.textContent=moving?'Ⅱ':'▶';pause.ariaLabel=moving?'Pausar animación':'Activar animación';if(moving)requestAnimationFrame(tick)}
-pause.onclick=()=>{moving=!moving;toggle()};window.onresize=draw;draw();toggle();
+const $=s=>document.querySelector(s);
 const video=$('#servicios video'),form=$('form'),choices=document.querySelectorAll('.choice'),desc=['Automatización con IA · Clasificá consultas y avisale a ventas cuando haya un presupuesto pendiente.','Desarrollo web · Mostrá horarios disponibles y confirmá turnos sin intercambiar mensajes.','Software a medida · Conectá los pedidos con el inventario y el seguimiento de entregas.'];
 function show(i){choices.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));$('#detail').textContent=desc[i];form.area.selectedIndex=i+1;video.src='../static/'+i+'.mp4';video.play().catch(()=>{});video.scrollIntoView({block:'center'})}
-$('#detail').textContent=desc[0];choices.forEach((b,i)=>b.onclick=()=>show(i));$('#demo').onclick=()=>show(0);
+$('#detail').textContent=desc[0];choices.forEach((b,i)=>b.onclick=()=>show(i));
 $('#wa').onclick=()=>{$('#wa').href='https://wa.me/5493755289382?text='+encodeURIComponent('Hola Montaña Lab. '+form.area.value+'. '+form.mensaje.value)};
 form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button'),msg=form.querySelector('[role]'),data=Object.fromEntries(new FormData(form));if(!data.nombre.trim()||!data.mensaje.trim()){msg.textContent='Completá tu nombre y tu consulta.';return}
 if(data.consent==='yes')data.conversation=turns.map((v,i)=>(i%2?'MONTI · ':'Visitante · ')+v).join('\n');
 b.disabled=true;msg.textContent='Enviando…';data.mensaje=data.area+' · '+data.mensaje;
 try{let r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let result=await r.json();if(!result.ok){msg.textContent=result.error;b.disabled=false;return}form.innerHTML='<h3 role="status">¡Recibimos tu consulta!</h3><p>Te vamos a contactar por correo.</p>'}catch{msg.textContent='No pudimos confirmar el envío. Probá de nuevo o escribinos por WhatsApp.';b.disabled=false}}
 </script><style>
-#launch{position:fixed;bottom:18px;right:18px;z-index:3;box-shadow:0 5px 25px #292c3033}#motion{bottom:90px}
+#launch{position:fixed;bottom:18px;right:18px;z-index:3;box-shadow:0 5px 25px #292c3033}
 #chat{padding:0;position:fixed;inset:auto 14px 14px auto;margin:0;border:none;border-radius:22px;width:min(395px,calc(100vw - 28px));color:#292c30;box-shadow:0 15px 60px #292c3044}
 #chat[open]{display:flex;flex-direction:column;max-height:88dvh}#chat::backdrop,#film::backdrop{background:#19191a70}#chat header{background:#292c30;color:white;padding:12px 18px}#chat button,#film button{font-size:14px;padding:11px 14px}#log{min-height:130px;overflow:auto;background:#f3eee6;padding:14px;flex:1}#log p{background:white;border-radius:12px;margin:6px 0;padding:10px;font-size:15px;overflow-wrap:anywhere;white-space:pre-line}#log .mine{background:#a9473d;color:white;margin-left:24px}#log button{background:none;color:#95392f;border:1px solid #a9473d;margin:3px;text-align:left}#talk{display:flex;gap:6px;padding:10px}#talk input{min-width:0;margin:0;font-size:16px}#chat footer{padding:0 14px 14px;gap:10px}#chat aside{font-size:12px;padding:8px 14px}#attach[hidden]{display:none}#attach input{display:inline;width:auto}#film{background:#292c30;border:0;padding:8px;border-radius:22px;width:min(960px,95vw)}#film video{max-height:74dvh}#film div{display:flex;justify-content:space-between;padding:6px}body>footer{padding-bottom:96px}
 </style>
@@ -117,24 +106,19 @@ $('#proposal').onclick=()=>{
 }
 </script>
 <script>const story=$('#story'),scene=$('#scene'),scrub=$('#scrub'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const chapters=[
- ['01 / 04 · La idea','¿Cuánto tiempo dedicás a responder las mismas consultas cada día?'],
- ['02 / 04 · La solución','MONTI usa la información que aprobás para explicar tus servicios al instante.'],
- ['03 / 04 · La conversación','Tu cliente pregunta, aclara sus dudas y decide si quiere compartir la charla con tu equipo.'],
- ['04 / 04 · El proyecto','Cuando el cliente pide una propuesta, la consulta queda en tu CRM, lista para que la retomes.']
-];
-let target=0,active=-1,visible=false,queued=false;
+let target=0,visible=false,queued=false;
 function seek(){
  if(!scrub.seeking&&Number.isFinite(scrub.duration)&&Math.abs(scrub.currentTime-target)>.035)
    scrub.currentTime=Math.min(target,scrub.duration-.05);
 }
 function paintStory(){
  queued=false;if(!visible)return;
+
+ const pin=Math.min(0,window.innerHeight-scene.offsetHeight);
+ scene.style.setProperty('--pin',pin+'px');
  const rect=story.getBoundingClientRect(),range=rect.height-scene.offsetHeight;
- const fraction=reduced.matches?0:Math.min(1,Math.max(0,-rect.top/Math.max(1,range)));
- target=reduced.matches?2.4:.25+fraction*19.65;
- const chapter=Math.min(3,Math.floor(target/5));
- if(chapter!==active){active=chapter;$('#chapter').textContent=chapters[chapter][0];$('#caption').textContent=chapters[chapter][1]}
+ const fraction=reduced.matches?0:Math.min(1,Math.max(0,(pin-rect.top)/Math.max(1,range)));
+ target=.25+fraction*19.65;
  $('#progress').style.transform='scaleX('+fraction+')';
  $('#hint').textContent=reduced.matches?'Montaña Lab · 20 s':fraction>.97?'Servicios ↓':'Seguí bajando ↓';
  seek()
@@ -149,11 +133,6 @@ new IntersectionObserver(([entry])=>{
  queueStory()
 },{rootMargin:'280px'}).observe(story);
 addEventListener('scroll',queueStory,{passive:true});addEventListener('resize',queueStory);
-$('#watch').onclick=()=>$('#demo').click();$('#consult').onclick=openChat;
 
 </script></html>
-
-
-
-
 
