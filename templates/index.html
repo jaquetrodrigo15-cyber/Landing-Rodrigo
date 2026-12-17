@@ -14,8 +14,16 @@ section{padding:85px 6%}.row{gap:7%;align-items:center}.row>*{flex:1;min-width:0
 #scene>*{min-width:0}
 #scene h1{font-size:clamp(40px,4.54vw,105px)}
 #scene figure{margin:0}
-#scrub{aspect-ratio:16/9;background:#e7daca;box-shadow:0 12px 34px #392e2414}
-#rail{height:3px;background:#292c3025;margin:20px 0 12px}
+#scrub{
+ width:116%;max-width:none;margin-inline:-8%;aspect-ratio:16/9;
+ background:transparent;border-radius:0;
+ --fade:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent);
+ --mist:linear-gradient(transparent,#000 13%,#000 87%,transparent);
+ -webkit-mask-image:var(--fade),var(--mist);
+ -webkit-mask-composite:source-in;
+ mask-image:var(--fade),var(--mist);mask-composite:intersect;
+}
+#rail{height:2px;background:#292c301a;margin:8px 0 12px;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 #progress{height:100%;background:#a9473d;transform-origin:left;transform:scaleX(0)}
 #scene figcaption{display:flex;align-items:center;justify-content:space-between;font-size:14px}
 #skip{font-weight:700;font-size:15px}
@@ -30,7 +38,8 @@ section{padding:85px 6%}.row{gap:7%;align-items:center}.row>*{flex:1;min-width:0
  #scene .btn,#skip{font-size:13px}
  #scene .btn{padding:13px 15px}
  #scene figcaption,#scene .play{font-size:13px}
- #rail{margin:12px 0 8px}
+ #scrub{width:113%;margin-inline:-6.5%}
+ #rail{margin:4px 0 8px}
 }
 @media(max-width:370px){ #scene .actions{gap:8px}#scene .btn,#skip{font-size:12px}}
 </style>
