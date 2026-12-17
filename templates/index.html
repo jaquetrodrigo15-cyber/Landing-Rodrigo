@@ -12,15 +12,18 @@ section{padding:85px 6%}.row{gap:7%;align-items:center}.row>*{flex:1;min-width:0
 #story:not(.reduced)::after{display:block;content:'';height:125svh}
 #scene{position:sticky;top:var(--pin,0px);display:grid;grid-template-columns:minmax(0, 1fr);isolation:isolate;overflow:clip;align-items:center;gap:3vw;min-height:calc(100svh - 90px);padding:50px 5% 84px}
 #scene>*{min-width:0}
-#scene h1{font-size:clamp(40px,4.54vw,105px)}
-#scene>.scene-copy{position:relative;z-index:1;width:min(100%,760px)}
-#scene .scene-backdrop{position:absolute;inset:0;width:auto;z-index:-1;pointer-events:none;
- background:radial-gradient(ellipse at 78% 44%,#d7c3b6,transparent 65%)}
+#scene h1{font-size:clamp(36px,3.9vw,78px)}
+#scene>.scene-copy{position:relative;z-index:1;width:min(37vw,620px)}
+#scene .scene-backdrop{position:absolute;inset:0 0 0 42%;width:auto;z-index:-1;pointer-events:none;
+ display:grid;align-items:center;
+ background:radial-gradient(ellipse at 62% 48%,#d7c3b685,transparent 67%)}
 #scene .scene-backdrop::after{content:'';position:absolute;inset:0;
- background:linear-gradient(90deg,#f3eee6 0%,#f3eee6f5 25%,#f3eee6e8 40%,#f3eee630 76%,transparent),
-            linear-gradient(0deg,#f3eee6 0%,transparent 24%,transparent 87%,#f3eee6 100%)}
+ background:linear-gradient(90deg,#f3eee6 0%,transparent 17%,transparent 96%,#f3eee62b 100%),
+            linear-gradient(0deg,#f3eee6 0%,transparent 24%,transparent 85%,#f3eee6 100%)}
 #scrub{
- width:100%;height:100%;object-fit:cover;object-position:68% center;
+ width:100%;height:auto;aspect-ratio:16/9;max-height:86svh;object-fit:contain;
+ -webkit-mask-image:linear-gradient(0deg,transparent,#000 10%,#000 90%,transparent);
+ mask-image:linear-gradient(0deg,transparent,#000 10%,#000 90%,transparent);
  background:transparent;border-radius:0;opacity:0;transition:opacity .22s ease-out;
 }
 #scrub.is-ready{opacity:1}
@@ -34,15 +37,18 @@ section{padding:85px 6%}.row{gap:7%;align-items:center}.row>*{flex:1;min-width:0
 #story.reduced #scene{position:relative}
 @media(max-width:850px){
  #scene{display:flex;flex-direction:column;justify-content:center;gap:27px;padding:28px 6% 92px;min-height:calc(100svh - 70px)}
- #scene>*{width:min(100%,550px)}
+ #scene>.scene-copy{width:min(100%,550px)}
  #scene h1{font-size:min(9vw,54px);margin:14px 0}
  #scene p{font-size:16px;margin:12px 0}
  #scene .actions{margin-top:18px}
  #scene .btn,#skip{font-size:13px}
  #scene .btn{padding:13px 15px}
- #scene .scene-legend,#scene .play{font-size:13px}
- #scrub{object-position:65% center}
- #scene .scene-backdrop::after{background:linear-gradient(0deg,#f3eee6 0%,#f3eee6eb 32%,#f3eee6db 67%,#f3eee66b 100%)}
+ #scene .scene-legend,#scene .play{font-size:13px;flex-wrap:wrap}
+ #scene .scene-backdrop{position:relative;inset:auto;width:calc(100% + 12vw);max-width:680px;z-index:0;margin:-12px -6vw 0;min-height:clamp(145px,34svh,285px)}
+ #story.reduced .scene-backdrop{display:none}
+ #scrub{width:100%;max-height:36svh}
+ #scene .scene-backdrop::after{background:linear-gradient(90deg,#f3eee6,transparent 10%,transparent 90%,#f3eee6),
+            linear-gradient(0deg,#f3eee6,transparent 18%,transparent 85%,#f3eee6)}
  #rail{margin:4px 0 8px}
 }
 @media(max-width:370px){ #scene .actions{gap:8px}#scene .btn,#skip{font-size:12px}}
