@@ -1,63 +1,54 @@
-"""
-Servidor Flask para la Landing Page de Rodrigo Jaquet.
-Levanta la página en http://localhost:5000 y maneja el envío de mails del formulario de contacto.
-"""
-
-import os
-import smtplib
-import json
+import os, sqlite3, secrets, re, smtplib
+from contextlib import closing
+from datetime import datetime
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from datetime import datetime
-
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, request, jsonify, render_template, abort, redirect, session
 
 app = Flask(__name__)
-
-# ── Configuración ──────────────────────────────────────────────────────────
-# Para que el envío de mails funcione, necesitás una App Password de Gmail.
-# 1. Activá la verificación en 2 pasos en tu cuenta de Google
-# 2. Andá a https://myaccount.google.com/apppasswords
-# 3. Generá una contraseña para "Correo" y "Otra (nombre personalizado)"
-# 4. Seteala como variable de entorno: $env:GMAIL_APP_PASSWORD = "tu-clave"
-#    O reemplazá el valor abajo directamente.
-
+app.config.update(MAX_CONTENT_LENGTH=16384, SESSION_COOKIE_SAMESITE="Strict",
+                  SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32))
 GMAIL_USER = "jaquetrodrigo15@gmail.com"
-GMAIL_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD", "")
+GMAIL_PASSWORD = os.getenv("GMAIL_APP_PASSWORD")
+STAGES = ["Nueva", "En contacto", "Propuesta", "Ganada", "Perdida"]
+os.makedirs(app.instance_path, exist_ok=True)
 
-# ── Rutas ──────────────────────────────────────────────────────────────────
+
+def database():
+    db = sqlite3.connect(os.getenv("CRM_DB") or os.path.join(app.instance_path, "crm.sqlite"))
+    db.row_factory = sqlite3.Row
+    db.execute("""CREATE TABLE IF NOT EXISTS leads(
+        id INTEGER PRIMARY KEY, fecha TEXT DEFAULT CURRENT_TIMESTAMP,
+        nombre TEXT, email TEXT, telefono TEXT, mensaje TEXT,
+        estado TEXT DEFAULT 'Nueva', notas TEXT DEFAULT '')""")
+    return db
 
 
-@app.route("/")
+@app.get("/")
 def index():
-    """Sirve la landing page principal."""
     return render_template("index.html")
 
 
-@app.route("/api/contact", methods=["POST"])
+@app.post("/api/contact")
 def contact():
-    """
-    Recibe los datos del formulario de contacto y los envía por email.
-    Espera JSON: { "nombre": str, "email": str, "telefono": str, "mensaje": str }
-    """
     data = request.get_json(silent=True)
-    if not data:
-        return jsonify({"ok": False, "error": "Datos inválidos"}), 400
+    if not isinstance(data, dict) or any(not isinstance(v, str) for v in data.values()):
+        abort(400)
+    nombre, email, telefono, mensaje = [data.get(k, "").strip() for k in
+                                        ("nombre", "email", "telefono", "mensaje")]
+    if (not nombre or not mensaje or len(nombre)>100 or len(mensaje)>2200
+            or len(telefono)>40 or len(email)>254 or any(c in nombre+telefono for c in "\r\n")
+            or not re.fullmatch(r"[a-zA-Z0-9._+%-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", email)):
+        return jsonify(ok=False, error="Revisá el nombre, el correo y la consulta."), 400
+    with closing(database()) as db, db:
+        db.execute("INSERT INTO leads(nombre,email,telefono,mensaje) VALUES(?,?,?,?)",
+                   (nombre,email,telefono,mensaje))
+    if GMAIL_PASSWORD:
+        notify(nombre,email,telefono,mensaje)
+    return jsonify(ok=True)
 
-    nombre = data.get("nombre", "").strip()
-    email = data.get("email", "").strip()
-    telefono = data.get("telefono", "").strip()
-    mensaje = data.get("mensaje", "").strip()
 
-    if not nombre or not email or not mensaje:
-        return jsonify({"ok": False, "error": "Nombre, email y mensaje son obligatorios"}), 400
-
-    if not GMAIL_PASSWORD:
-        return jsonify({
-            "ok": False,
-            "error": "El servidor no tiene configurada la App Password de Gmail. Revisá server.py."
-        }), 500
-
+def notify(nombre,email,telefono,mensaje):
     now = datetime.now().strftime("%d/%m/%Y %H:%M")
 
     # ── Mail para Rodrigo (el dueño) ──────────────────────────────────
@@ -88,12 +79,12 @@ https://wa.me/5493755289382
 
 Saludos,
 Rodrigo Jaquet
-Consultor de Marketing Digital | Oberá, Misiones
+Montaña Lab | Oberá, Misiones
 """
     prospect_msg = MIMEText(prospect_body, "plain", "utf-8")
 
     try:
-        with smtplib.SMTP("smtp.gmail.com", 587) as server:
+        with smtplib.SMTP("smtp.gmail.com", 587, timeout=6) as server:
             server.starttls()
             server.login(GMAIL_USER, GMAIL_PASSWORD)
 
@@ -113,94 +104,32 @@ Consultor de Marketing Digital | Oberá, Misiones
             prospect_mime.attach(prospect_msg)
             server.send_message(prospect_mime)
 
-        return jsonify({"ok": True, "message": "Mensaje enviado correctamente. Revisá tu correo."})
 
-    except smtplib.SMTPAuthenticationError:
-        return jsonify({
-            "ok": False,
-            "error": "Error de autenticación con Gmail. Revisá la App Password."
-        }), 500
-    except Exception as e:
-        return jsonify({"ok": False, "error": f"Error al enviar: {str(e)}"}), 500
+    except Exception:
+        app.logger.warning("Consulta guardada. Falló el aviso por correo.")
 
 
-@app.route("/api/chat", methods=["POST"])
-def chat():
-    """
-    Proxy para el chatbot de Gemini. La API key va del lado del servidor,
-    así no queda expuesta en el frontend.
-    """
-    data = request.get_json(silent=True)
-    if not data or "message" not in data:
-        return jsonify({"ok": False, "error": "Falta el mensaje"}), 400
+@app.route("/crm", methods=["GET","POST"])
+def crm():
+    password = os.getenv("CRM_PASSWORD")
+    auth = request.authorization
+    if not password:
+        abort(404)
+    if not auth or auth.type != "basic" or auth.username != "admin" or not secrets.compare_digest(
+            (auth.password or "").encode(), password.encode()):
+        return "Acceso privado", 401, {"WWW-Authenticate": 'Basic realm="Montana Lab"'}
+    token = session.setdefault("csrf", secrets.token_hex(24))
+    with closing(database()) as db, db:
+        if request.method == "POST":
+            if request.form.get("token") != token or request.form.get("estado") not in STAGES:
+                abort(403)
+            db.execute("UPDATE leads SET estado=?, notas=? WHERE id=?",
+                       (request.form["estado"], request.form["notas"][:3000],request.form["id"]))
+            return redirect("/crm#fila"+str(int(request.form["id"])))
+        rows = db.execute("SELECT * FROM leads ORDER BY id DESC").fetchall()
+    return render_template("crm.html", rows=rows, stages=STAGES, token=token), 200, {
+        "Cache-Control":"no-store", "X-Frame-Options":"DENY"}
 
-    gemini_api_key = os.environ.get("GEMINI_API_KEY", "")
-    if not gemini_api_key:
-        return jsonify({
-            "reply":
-            "El chatbot no está configurado todavía. Escribime directamente por WhatsApp y te respondo en minutos."
-        })
-
-    import urllib.request
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_api_key}"
-
-    system_prompt = (
-        "Eres el asistente virtual experto en ventas de Rodrigo Jaquet, un consultor de "
-        "Marketing Digital de Oberá, Misiones, Argentina. Tu objetivo es ayudar a los "
-        "prospectos que están leyendo su propuesta comercial y convencerlos de agendar una "
-        "reunión. Servicio Base: $400 USD/mes (contrato 3 meses). Incluye Landing Page, "
-        "Meta Ads y medición. Bono por Resultados si se cumple meta de ventas. Módulos "
-        "Extra: Automatización n8n, Flujos de trabajo, Contenido Orgánico, Chatbots 24/7. "
-        "Sé amable, conciso (1-2 párrafos máximo), persuasivo. Hablá en español argentino "
-        "pero profesional. Tu objetivo final es invitarlos a agendar una reunión gratis.")
-
-    payload = {
-        "contents": [{
-            "role": "user",
-            "parts": [{"text": data["message"]}]
-        }],
-        "systemInstruction": {
-            "parts": [{"text": system_prompt}]
-        }
-    }
-
-    try:
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"}
-        )
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            result = json.loads(resp.read().decode("utf-8"))
-
-        reply = (result.get("candidates", [{}])[0]
-                 .get("content", {})
-                 .get("parts", [{}])[0]
-                 .get("text", "Perdón, no pude procesar eso. ¿Reformulás la pregunta?"))
-
-        return jsonify({"reply": reply})
-
-    except Exception as e:
-        print(f"Gemini API error: {e}")
-        return jsonify({
-            "reply":
-            "Ups, tuve un problema de conexión. ¿Me repetís la pregunta? O escribime por WhatsApp."
-        })
-
-
-# ── Inicio ─────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    debug = os.environ.get("FLASK_DEBUG", "0") == "1"
-    print("=" * 55)
-    print("  Landing Page — Rodrigo Jaquet")
-    print(f"  http://localhost:{port}")
-    print("=" * 55)
-    if not GMAIL_PASSWORD:
-        print()
-        print("  [!] GMAIL_APP_PASSWORD no esta configurada.")
-        print("     El formulario de contacto NO va a funcionar.")
-        print("     Seteala con: $env:GMAIL_APP_PASSWORD = 'tu-clave'")
-        print()
-    app.run(host="0.0.0.0", port=port, debug=debug)
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT",5000)))

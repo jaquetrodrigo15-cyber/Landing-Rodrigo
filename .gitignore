@@ -22,3 +22,6 @@ Thumbs.db
 
 # Env (no subir claves)
 .env
+
+instance/
+*.sqlite*
