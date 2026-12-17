@@ -20,6 +20,12 @@ Para activar avisos y confirmaciones configurá GMAIL_APP_PASSWORD para la cuent
 
 El panel administra instrucciones y contenido de referencia sin modificar los pesos del modelo. Gemini recibe la configuración pública y hasta tres intercambios previos. MONTI no recibe las notas internas. Tratá el historial compartido como texto aportado por el visitante. Configurá cuotas de Gemini y límites de solicitudes en el proxy para /api/chat. El límite interno por IP aplica por proceso.
 
-La presentación con audio se reproduce a pedido en Ver video. Los ejemplos de servicio siguen disponibles por separado.
+La presentación con audio se reproduce a pedido en Ver con sonido. Los ejemplos de servicio siguen disponibles por separado.
 
 Ejecutá python -m unittest -v test_monti para verificar la publicación, el consentimiento y la integración simulada.
+
+## Uso privado en esta PC
+
+Con las dependencias instaladas, ejecutá `python local_monti.py`. El iniciador abre el navegador con un acceso de un solo uso en 127.0.0.1, puerto 5087. Mantené la ventana del servidor abierta. Si perdés la sesión, cerrala y reiniciá. No expongas este servidor a la red.
+
+En Conectar Gemini en esta PC, pegá una clave de Google AI Studio y pulsá Conectar y probar. Una prueba correcta indica Gemini respondió correctamente. Para terminar elegí Desconectar y cerrá la consola. La clave que pegues dura solo hasta la desconexión o el cierre. Los datos y borradores de esta PC quedan en %LOCALAPPDATA%\MontanaLab\pruebas.sqlite. No se sincronizan automáticamente con el servidor público. Los avisos de correo quedan desactivados en este modo.

@@ -146,8 +146,9 @@ def crm():
     auth = request.authorization
     if not password:
         abort(404)
-    if not auth or auth.type != "basic" or auth.username != "admin" or not secrets.compare_digest(
-            (auth.password or "").encode(), password.encode()):
+    local = app.config.get("LOCAL_DESKTOP") and session.get("desktop") is True
+    if not local and (not auth or auth.type != "basic" or auth.username != "admin" or not secrets.compare_digest(
+            (auth.password or "").encode(), password.encode())):
         return "Acceso privado", 401, {"WWW-Authenticate": 'Basic realm="Montana Lab"'}
     token = session.setdefault("csrf", secrets.token_hex(24))
     if request.path == "/crm/monti":
@@ -157,6 +158,17 @@ def crm():
             if request.method == "POST":
                 if request.form.get("token") != token:
                     abort(403)
+                if request.form.get("action") == "key":
+                    if not local:
+                        abort(403)
+                    key = request.form.get("api_key","").strip()
+                    if not key:
+                        os.environ.pop("GEMINI_API_KEY",None)
+                        return jsonify(message="Gemini desconectado. Siguen disponibles las respuestas rápidas.")
+                    if not re.fullmatch(r"[A-Za-z0-9_.-]{15,512}",key):
+                        return jsonify(error="Revisá la clave que copiaste de AI Studio."),400
+                    os.environ["GEMINI_API_KEY"]=key
+                    return jsonify(message="Clave cargada en memoria. Probá una pregunta con Gemini para verificarla.")
                 draft = {key: request.form.get(key, "").strip() for key in monti.DEFAULT}
                 if not monti.valid(draft) or sum(map(len,draft.values())) > 12000:
                     return jsonify(error="Revisá las preguntas y respuestas. Usá una por línea con el separador | y completá todos los campos."), 400
@@ -171,7 +183,7 @@ def crm():
                 for slot in (["draft","live"] if action == "publish" else ["draft"]):
                     db.execute("INSERT OR REPLACE INTO monti VALUES(?,?)", (slot,json.dumps(draft)))
                 return jsonify(message="Publicado en la landing." if action=="publish" else "Borrador guardado.")
-        return render_template("monti.html", cfg=draft, token=token, pending=draft!=live,
+        return render_template("monti.html", cfg=draft, token=token, local=local, pending=draft!=live,
                                model=monti.MODEL, configured=bool(os.getenv("GEMINI_API_KEY")))
     with closing(database()) as db, db:
         if request.method == "POST":

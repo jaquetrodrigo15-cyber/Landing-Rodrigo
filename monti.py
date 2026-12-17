@@ -5,16 +5,25 @@ import re
 import time
 import unicodedata
 import urllib.request
+import urllib.error
 from threading import Lock
 
 DEFAULT = {
     "guide": "Hablá de vos, en español argentino. Explicá con un ejemplo concreto. Preguntá solo si necesitás aclarar algo. Dejá que el cliente decida cuándo avanzar.",
-    "knowledge": "Montaña Lab está en Oberá, Misiones. Creamos páginas web, automatizaciones con IA y software a medida. Primero hacemos un diagnóstico, luego una propuesta y finalmente la implementación.",
-    "faq": """¿Qué servicios ofrecen? | Creamos páginas web para recibir consultas, automatizaciones con IA para responder preguntas repetidas y software a medida para organizar pedidos, turnos o stock.
-¿Cuánto cuesta? | El presupuesto depende de las funciones, las herramientas que haya que conectar y el alcance. Por ejemplo, una página de contacto y una web con reservas requieren trabajos distintos.
-¿Qué puedo automatizar? | Podés responder preguntas frecuentes, clasificar consultas o registrar solicitudes de presupuesto. Por ejemplo, un asistente puede explicar un servicio y pasarle el pedido al equipo cuando el cliente lo solicita.
-¿Hacen páginas web? | Sí, armamos páginas para captar consultas, vender servicios o recibir turnos. Una landing suele servir para presentar una oferta y recibir consultas en un solo lugar.
-¿Cómo inicio un proyecto? | Tocá Pedir propuesta o escribinos por WhatsApp. Contanos qué necesitás resolver. Primero revisamos el problema y después definimos alcance, plazos y presupuesto."""
+    "knowledge": """Montaña Lab, Oberá, Misiones. Diseñamos soluciones digitales a medida. Partimos del problema del cliente y de las herramientas que usa.
+• Automatizaciones de procesos con o sin IA. Ejemplos posibles son conectar formularios con planillas o CRM, avisar al equipo de un pedido, clasificar consultas y generar recordatorios.
+• Programas de gestión. Podemos organizar clientes, presupuestos, ventas, pedidos, turnos, stock, tareas y reportes según la operación.
+• Páginas de venta de productos. Podemos presentar un producto, armar un catálogo o evaluar una tienda con carrito, pagos y envíos.
+• Páginas de venta de servicios. Presentación de la oferta, consultas, solicitudes de presupuesto, reservas y seguimiento.
+• Software a medida, integraciones y asistentes de IA. Un chatbot es una opción cuando sirve para resolver el problema. Para otras necesidades digitales, preguntá qué resultado buscan y ofrecé evaluar la viabilidad.
+Los ejemplos son posibilidades de diseño. Confirmamos integraciones, costos y plazos después de revisar cada caso. Primero diagnóstico, luego propuesta e implementación.""",
+    "faq": """¿Qué puedo automatizar? | Por ejemplo, cuando entra un pedido, podemos registrar los datos, avisarle al equipo y programar un recordatorio. ¿Qué tarea repetís a diario?
+¿Cuánto cuesta? | El presupuesto depende de las funciones y las herramientas que haya que conectar. Una página de ventas con un botón de consulta y una tienda con pagos y stock requieren trabajos distintos.
+¿Hacen programas de gestión? | Sí. Podemos reunir clientes, pedidos, ventas y stock en un sistema a medida. Por ejemplo, al confirmar una venta se puede actualizar el inventario y avisar si queda poca mercadería.
+¿Puedo vender productos online? | Sí. Podemos crear desde una página para un producto hasta un catálogo o una tienda. Para definir el alcance conviene saber si querés recibir pedidos por WhatsApp o cobrar en la web.
+¿Cómo vendo mis servicios? | Podemos armar una página que explique tu propuesta, responda dudas y permita pedir presupuesto o reservar un turno. También podemos conectar las consultas con el seguimiento comercial.
+¿Qué servicios ofrecen? | Desarrollamos automatizaciones, sistemas de gestión, páginas de venta para productos y servicios, software a medida y asistentes de IA. Si tenés otra idea, contame qué querés resolver.
+¿Cómo inicio un proyecto? | Tocá Pedir propuesta o escribinos por WhatsApp. Contanos qué necesitás resolver y revisamos juntos el alcance, los plazos y el presupuesto."""
 }
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
 lock = Lock()
@@ -90,8 +99,17 @@ def answer(cfg, question, previous=(), force=False):
             reply = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
             if reply:
                 return dict(reply=reply[:750], source="Gemini")
+        except urllib.error.HTTPError as error:
+            if force:
+                detail = {400:"Revisá la clave y la configuración del modelo.",
+                          401:"La clave no es válida.", 403:"Revisá los permisos de la clave y el proyecto.",
+                          404:"El modelo configurado no está disponible.",
+                          429:"Revisá la cuota o esperá antes de volver a probar."}
+                return dict(source=f"Google HTTP {error.code}", reply=detail.get(error.code,"Volvé a probar en unos minutos."))
         except (OSError, ValueError, KeyError, IndexError, TypeError):
             pass
+    if force:
+        return dict(source="Sin conexión", reply="Revisá la conexión a internet o probá otra pregunta." if api_key else "Agregá una clave de Google AI Studio para probar Gemini.")
     return dict(reply="Ahora puedo responder las preguntas rápidas. Para otra consulta, tocá Pedir propuesta o escribinos por WhatsApp.",
                 source="Gemini sin conexión" if api_key else "Sin clave de Gemini")
 

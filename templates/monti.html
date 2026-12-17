@@ -3,18 +3,59 @@
 body{margin:4vh auto;padding:18px;max-width:1080px;background:#f3eee6;color:#292c30;font:16px/1.5 system-ui}a,b{color:#a9473d}h1{letter-spacing:-2px;font-size:42px;margin:14px 0}form{display:grid;grid-template-columns:1.6fr 1fr;align-items:start;gap:18px}section{background:white;border-radius:18px;padding:24px;min-width:0}textarea,input:not([type=checkbox]){width:100%;box-sizing:border-box;border:1px solid #bebbb6;border-radius:10px;padding:12px;margin:6px 0 16px;font:inherit;resize:vertical}button{cursor:pointer;padding:13px 18px;background:#292c30;color:white;border:0;border-radius:22px;margin:6px 0;font-weight:bold}button[value=publish]{background:#a9473d}output{display:block;white-space:pre-wrap;margin:12px 0;overflow-wrap:anywhere}small{display:block;margin:8px 0}@media(max-width:760px){form{display:block}section{margin-bottom:12px}}
 </style><a href="/crm">← Consultas</a><h1>Entrenar a MONTI</h1>
 <p>El borrador es privado. Al publicar, MONTI usará estas instrucciones y respuestas en las próximas consultas. Escribí solo información que puedas compartir con clientes.</p>
+{% if local %}
+<section style="margin-bottom:18px"><b>Conectar Gemini en esta PC</b> · <a href="/" target="_blank" rel="noopener">Abrir landing local ↗</a>
+<p>Copiá tu clave desde <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio ↗</a>. Solo se conserva en memoria hasta cerrar el servidor. Los cambios publicados acá quedan en esta PC.</p>
+<label>Clave de Gemini<input type="password" autocomplete="off" id="api" placeholder="Pegá la clave acá"></label>
+<button id="connect">Conectar y probar</button> <button id="disconnect">Desconectar</button>
+<output id="connection" role="status"></output>
+<small>Al probar, se envían a Google la guía, las preguntas frecuentes y la pregunta de ejemplo. El uso puede consumir cuota.</small></section>
+{% endif %}
 <form><input type="hidden" name="token" value="{{token}}"><section>
 <label><b>01 · Cómo habla</b><textarea rows="4" name="guide" maxlength="2000" required>{{cfg.guide}}</textarea></label>
 <label><b>02 · Qué sabe de tu negocio</b><textarea rows="6" name="knowledge" maxlength="5000" required>{{cfg.knowledge}}</textarea></label>
 <label><b>03 · Preguntas rápidas</b><small>Una por línea. Separá pregunta y respuesta con |. Las primeras cinco aparecen como botones. Hasta 250 caracteres por pregunta y 750 por respuesta.</small><textarea rows="10" name="faq" maxlength="5000" required>{{cfg.faq}}</textarea></label>
 <button value="save">Guardar borrador</button> <button value="publish">Publicar cambios</button><output id="state">{{'Hay cambios pendientes.' if pending else 'Versión publicada.'}}</output></section>
-<section><b>Probá el borrador</b><p>{{model}}<br>{{'Clave configurada · probá la conexión' if configured else 'Falta GEMINI_API_KEY · solo respuestas rápidas'}}</p><label>Pregunta de ejemplo<input name="question" maxlength="500" value="¿Cuánto cuesta?"></label><label><input type="checkbox" name="force"> Probar directamente con Gemini</label><br><button value="test">Probar respuesta</button><output id="answer" aria-live="polite"></output><small>La prueba usa los cambios en pantalla. No crea una consulta ni publica el borrador.</small></section></form>
+<section><b>Probá el borrador</b><p>{{model}}<br><span id="status">{{'Clave configurada · probá la conexión' if configured else 'Falta GEMINI_API_KEY · solo respuestas rápidas'}}</span></p>
+<label>Casos para probar<select id="cases" style="width:100%;padding:10px;margin:8px 0 16px">
+<option value="">Elegí una consulta</option>
+<option>¿Cómo evito cargar pedidos dos veces?</option>
+<option>¿Pueden gestionar el stock de dos locales?</option>
+<option>Quiero vender ropa con talles y colores.</option>
+<option>¿Cómo consigo reservas para mi estudio?</option>
+<option>Necesito un software para mi taller.</option></select></label><label>Pregunta de ejemplo<input name="question" maxlength="500" value="¿Cuánto cuesta?"></label><label><input type="checkbox" name="force"> Probar directamente con Gemini</label><br><button value="test">Probar respuesta</button><output id="answer" aria-live="polite"></output><small>La prueba usa los cambios en pantalla. No crea una consulta ni publica el borrador.</small></section></form>
 <script>
-const form=document.querySelector('form');
+const form=document.querySelector('form'),cases=document.querySelector('#cases');
+cases.onchange=()=>{if(cases.value){form.question.value=cases.value;form.force.checked=true}};
+const connect=document.querySelector('#connect'),disconnect=document.querySelector('#disconnect');
+if(connect){
+ const api=document.querySelector('#api'),note=document.querySelector('#connection');
+ async function setKey(clear){
+  if(!clear&&!api.value.trim()){note.textContent='Pegá tu clave de AI Studio.';return}
+  const body=new FormData();body.set('token',form.token.value);body.set('action','key');body.set('api_key',clear?'':api.value.trim());api.value='';
+  connect.disabled=disconnect.disabled=true;
+  try{
+   const data=await (await fetch('/crm/monti',{method:'POST',body})).json();
+   note.textContent=data.error||data.message;
+   if(data.error)return;
+   document.querySelector('#status').textContent=clear?'Solo respuestas rápidas':'Clave cargada · verificando';
+   if(!clear){form.force.checked=true;form.requestSubmit(form.querySelector('[value=test]'))}
+   else{form.force.checked=false;document.querySelector('#answer').textContent=''}
+  }catch{note.textContent='Reiniciá el acceso local para recuperar la conexión.'}
+  finally{connect.disabled=disconnect.disabled=false}
+ }
+ connect.onclick=()=>setKey(false);disconnect.onclick=()=>setKey(true);
+}
+
 form.onsubmit=async e=>{
  e.preventDefault();const action=e.submitter.value,body=new FormData(form),out=document.querySelector(action==='test'?'#answer':'#state');
  body.set('action',action);out.textContent='Procesando…';e.submitter.disabled=true;
- try{const r=await fetch('/crm/monti',{method:'POST',body}),data=await r.json();out.textContent=data.error||data.message||data.source+' · '+data.reply}
+ try{const r=await fetch('/crm/monti',{method:'POST',body}),data=await r.json();out.textContent=data.error||data.message||data.source+' · '+data.reply;
+ if(action==='test'&&body.get('force')&&!data.error){
+  const result=data.source==='Gemini'?'Gemini respondió correctamente':data.source+' · '+data.reply;
+  document.querySelector('#status').textContent=result;
+  if(connect)document.querySelector('#connection').textContent=result
+ }}
  catch{out.textContent='No se pudo completar la acción. Revisá la conexión o actualizá la sesión.'}
  finally{e.submitter.disabled=false}
 }
