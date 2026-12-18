@@ -142,12 +142,12 @@ def private(response):
 @app.route("/crm/monti", methods=["GET","POST"])
 @app.route("/crm", methods=["GET","POST"])
 def crm():
-    password = os.getenv("CRM_PASSWORD")
+    local = bool(app.config.get("LOCAL_DESKTOP"))
+    password = app.config["LOCAL_PASSWORD"] if local else os.getenv("CRM_PASSWORD")
     auth = request.authorization
     if not password:
         abort(404)
-    local = app.config.get("LOCAL_DESKTOP") and session.get("desktop") is True
-    if not local and (not auth or auth.type != "basic" or auth.username != "admin" or not secrets.compare_digest(
+    if (not auth or auth.type != "basic" or auth.username != "admin" or not secrets.compare_digest(
             (auth.password or "").encode(), password.encode())):
         return "Acceso privado", 401, {"WWW-Authenticate": 'Basic realm="Montana Lab"'}
     token = session.setdefault("csrf", secrets.token_hex(24))

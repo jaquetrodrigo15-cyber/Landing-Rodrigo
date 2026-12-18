@@ -26,6 +26,6 @@ Ejecutá python -m unittest -v test_monti para verificar la publicación, el con
 
 ## Uso privado en esta PC
 
-Con las dependencias instaladas, ejecutá `python local_monti.py`. El iniciador abre el navegador con un acceso de un solo uso en 127.0.0.1, puerto 5087. Mantené la ventana del servidor abierta. Si perdés la sesión, cerrala y reiniciá. No expongas este servidor a la red.
+Con las dependencias instaladas, ejecutá `python local_monti.py`. El iniciador abre http://127.0.0.1:5087/crm/monti. Usá admin y la clave que podés consultar con `python local_monti.py --mostrar` desde el mismo perfil de Windows. La clave se guarda cifrada con DPAPI en %LOCALAPPDATA%\MontanaLab\admin.dpapi. Mantené la consola abierta. Al cerrar el navegador, las credenciales básicas pueden permanecer activas hasta cerrar todas sus ventanas. No expongas el servidor a la red.
 
 En Conectar Gemini en esta PC, pegá una clave de Google AI Studio y pulsá Conectar y probar. Una prueba correcta indica Gemini respondió correctamente. Para terminar elegí Desconectar y cerrá la consola. La clave que pegues dura solo hasta la desconexión o el cierre. Los datos y borradores de esta PC quedan en %LOCALAPPDATA%\MontanaLab\pruebas.sqlite. No se sincronizan automáticamente con el servidor público. Los avisos de correo quedan desactivados en este modo.
