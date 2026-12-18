@@ -71,7 +71,7 @@ section{padding:85px 6%}.row{gap:7%;align-items:center}.row>*{flex:1;min-width:0
 <section class="row top" id="contacto"><div><small>Contacto</small><h2>Contanos qué<br><em>necesitás.</em></h2><p>Con una frase alcanza. Te escribimos por correo para coordinar el próximo paso.</p><a id="wa" class="red" href="https://wa.me/5493755289382"><b>Prefiero hablar por WhatsApp ↗</b></a></div>
 <form method="post"><label>Tu nombre<input name="nombre" autocomplete="name" maxlength="100" required></label><label>Tu correo<input name="email" autocomplete="email" type="email" maxlength="254" required></label><label>¿Qué querés hacer?<select name="area"><option>Necesito orientación</option><option>Automatizar procesos</option><option>Vender servicios online</option><option>Crear un sistema de gestión</option><option>Vender productos online</option><option>Crear un asistente con IA</option><option>Otro proyecto a medida</option></select></label><label>Contanos sobre tu negocio<textarea rows="3" required maxlength="1900" name="mensaje" placeholder="Tengo un taller y quiero organizar los turnos."></textarea></label><label hidden id="attach"><input type="checkbox" name="consent" value="yes"> Adjuntar los últimos tres intercambios con MONTI a mi consulta</label><p>Usaremos estos datos para responder tu consulta.</p><button>Enviar consulta ↗</button><p role="status"></p></form></section>
 <footer>© Montaña Lab · Oberá, Misiones<a href="mailto:jaquetrodrigo15@gmail.com">jaquetrodrigo15@gmail.com ↗</a><a href="#">Volver arriba ↑</a></footer>
-<script>
+<script nonce="{{ g.nonce }}">
 const $=s=>document.querySelector(s);
 const video=$('#servicios video'),form=$('form'),choices=document.querySelectorAll('.choice'),desc=['Automatización con IA · Clasificá consultas y avisale a ventas cuando haya un presupuesto pendiente.','Desarrollo web · Mostrá horarios disponibles y confirmá turnos sin intercambiar mensajes.','Software a medida · Conectá los pedidos con el inventario y el seguimiento de entregas.','Venta de productos · Mostrá un catálogo y dejá que tus clientes elijan productos y confirmen el pedido.'];
 function show(i){choices.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));$('#detail').textContent=desc[i];form.area.selectedIndex=i+1;video.src='../static/'+i+'.mp4';video.play().catch(()=>{});video.scrollIntoView({block:'center'})}
@@ -93,7 +93,7 @@ try{let r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'app
 <div id="log" role="log"><p>¡Hola! Soy MONTI. Preguntame sobre servicios, costos o cómo trabajamos. No necesitás dejar tus datos.</p><div id="quick"></div></div>
 <form id="talk"><input aria-label="Tu pregunta" maxlength="500" required placeholder="Escribí tu pregunta…"><button>Enviar</button></form>
 <footer><button id="proposal">Pedir propuesta</button><a href="https://wa.me/5493755289382">WhatsApp ↗</a></footer></dialog>
-<script>
+<script nonce="{{ g.nonce }}">
 const dialog=$('#chat'),film=$('#film'),movie=film.querySelector('video'),logBox=$('#log'),talk=$('#talk'),turns=[];
 const localFAQ={"¿Qué puedo automatizar?": "Por ejemplo, cuando entra un pedido, podemos registrar los datos, avisarle al equipo y programar un recordatorio. ¿Qué tarea repetís a diario?", "¿Cuánto cuesta?": "El presupuesto depende de las funciones y las herramientas que haya que conectar. Una página de ventas con un botón de consulta y una tienda con pagos y stock requieren trabajos distintos.", "¿Hacen programas de gestión?": "Sí. Podemos reunir clientes, pedidos, ventas y stock en un sistema a medida. Por ejemplo, al confirmar una venta se puede actualizar el inventario y avisar si queda poca mercadería.", "¿Puedo vender productos online?": "Sí. Podemos crear desde una página para un producto hasta un catálogo o una tienda. Para definir el alcance conviene saber si querés recibir pedidos por WhatsApp o cobrar en la web.", "¿Cómo vendo mis servicios?": "Podemos armar una página que explique tu propuesta, responda dudas y permita pedir presupuesto o reservar un turno. También podemos conectar las consultas con el seguimiento comercial.", "¿Qué servicios ofrecen?": "Desarrollamos automatizaciones, sistemas de gestión, páginas de venta para productos y servicios, software a medida y asistentes de IA. Si tenés otra idea, contame qué querés resolver.", "¿Cómo inicio un proyecto?": "Tocá Pedir propuesta o escribinos por WhatsApp. Contanos qué necesitás resolver y revisamos juntos el alcance, los plazos y el presupuesto."};
 const offline=location.protocol==='file:';
@@ -125,7 +125,7 @@ $('#proposal').onclick=()=>{
  if(form.mensaje){if(!form.mensaje.value&&turns.length)form.mensaje.value=turns[turns.length-2];$('#attach').hidden=!turns.length;form.nombre.focus()}
 }
 </script>
-<script>const story=$('#story'),scene=$('#scene'),scrub=$('#scrub'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+<script nonce="{{ g.nonce }}">const story=$('#story'),scene=$('#scene'),scrub=$('#scrub'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let target=0,visible=false,queued=false;
 function loadStoryVideo(){
  if(visible&&!reduced.matches&&!scrub.hasAttribute('src')){

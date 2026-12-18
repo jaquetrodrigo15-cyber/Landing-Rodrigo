@@ -83,7 +83,7 @@ def start():
     os.environ["GMAIL_APP_PASSWORD"] = ""
     os.environ["CRM_DB"] = str(root / "pruebas.sqlite")
     from server import app
-    app.config.update(LOCAL_DESKTOP=True, TRUSTED_HOSTS=["127.0.0.1"],
+    app.config.update(LOCAL_DESKTOP=True, SESSION_COOKIE_SECURE=False, TRUSTED_HOSTS=["127.0.0.1"],
                       SESSION_COOKIE_NAME="monti_local", LOCAL_PASSWORD=credential())
     http = make_server("127.0.0.1", 5087, app, threaded=True)
     print("MONTI | Usuario admin | Deja esta ventana abierta.", flush=True)

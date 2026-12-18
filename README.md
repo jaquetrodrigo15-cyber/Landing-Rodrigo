@@ -1,4 +1,14 @@
-# Montaña Lab
+# Montaña Lab en Visual Studio Code
+
+1. Extraé todo el ZIP. En VS Code elegí **Archivo → Abrir carpeta** y seleccioná la carpeta que contiene este README.
+2. En Windows, abrí una terminal en esa carpeta y ejecutá `.\Iniciar.cmd`. Usa Python 3 (probado con 3.12) o el entorno de Codex instalado en esta PC. La primera ejecución requiere internet para instalar las dependencias en .deps.
+3. Abrí [la web](http://127.0.0.1:5087/) y [MONTI](http://127.0.0.1:5087/crm/monti). Para ver la contraseña de admin ejecutá `.\Iniciar.cmd clave`. En este perfil de Windows se reutilizan los datos de MONTI. Si ya está abierto, cerrá la consola anterior antes de iniciar otra copia. Se desconectará Gemini.
+4. Editá templates/index.html y recargá el navegador. Reiniciá el servidor cuando cambies Python o las plantillas si no se actualizan. No uses Live Server para el CRM, que requiere Flask.
+5. Para depurar con F5, instalá Python y Python Debugger de Microsoft en VS Code. Seleccioná el intérprete de Python tras instalar las dependencias con `python -m pip install -r requirements.txt`. Elegí la configuración de Windows para el CRM o la de desarrollo para la landing.
+
+## Desarrollo y despliegue
+
+El código incluye seis videos locales. La tipografía Manrope se descarga de Google Fonts y tiene alternativa local. El ZIP excluye credenciales, claves de API, datos de clientes y cambios privados guardados en SQLite. El servidor de desarrollo escucha solo en esta PC. En producción configurá HTTPS en el proxy, CRM_HTTPS=1 para la cookie segura, almacenamiento persistente, copias de seguridad y límites de solicitudes compartidos. El formulario y los intentos fallidos del CRM tienen límites en memoria por proceso e IP. El proxy debe identificar correctamente al cliente. Protegé el CRM con un acceso restringido y segundo factor antes de exponerlo a internet.
 
 Instalá Python y ejecutá `python -m pip install -r requirements.txt`. Iniciá con `python server.py` para desarrollo y abrí http://localhost:5000. Usá un servidor WSGI con HTTPS en producción.
 

@@ -1,13 +1,21 @@
-import json, monti
+import json, monti, ssl
 import os, sqlite3, secrets, re, smtplib
 from contextlib import closing
 from datetime import datetime
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from flask import Flask, request, jsonify, render_template, abort, redirect, session
+from flask import Flask, request, jsonify, render_template, abort, redirect, session, g
 
 app = Flask(__name__)
-app.config.update(MAX_CONTENT_LENGTH=65536, SESSION_COOKIE_SAMESITE="Strict",
+
+
+@app.before_request
+def page_security():
+    g.nonce = secrets.token_urlsafe(24)
+
+
+
+app.config.update(SESSION_COOKIE_SECURE=os.getenv("CRM_HTTPS") == "1", MAX_CONTENT_LENGTH=65536, SESSION_COOKIE_SAMESITE="Strict",
                   SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32))
 GMAIL_USER = "jaquetrodrigo15@gmail.com"
 GMAIL_PASSWORD = os.getenv("GMAIL_APP_PASSWORD")
@@ -43,6 +51,8 @@ def contact():
             or len(telefono)>40 or len(email)>254 or any(c in nombre+telefono for c in "\r\n")
             or not re.fullmatch(r"[a-zA-Z0-9._+%-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", email)):
         return jsonify(ok=False, error="Revisá el nombre, el correo y la consulta."), 400
+    if not monti.allow(("contact", request.remote_addr), limit=5):
+        return jsonify(ok=False, error="Esperá un minuto antes de enviar otra consulta."), 429
     with closing(database()) as db, db:
         cursor = db.execute("INSERT INTO leads(nombre,email,telefono,mensaje) VALUES(?,?,?,?)",
                    (nombre,email,telefono,mensaje))
@@ -73,12 +83,9 @@ Mensaje:
 
     # ── Mail de confirmación para el prospecto ─────────────────────────
     prospect_body = f"""\
-Hola {nombre},
+Hola,
 
 Gracias por contactarme. Recibí tu mensaje y te voy a responder a la brevedad.
-
-Esto fue lo que me enviaste:
-"{mensaje}"
 
 Mientras tanto, podés escribirme directamente por WhatsApp:
 https://wa.me/5493755289382
@@ -91,7 +98,7 @@ Montaña Lab | Oberá, Misiones
 
     try:
         with smtplib.SMTP("smtp.gmail.com", 587, timeout=6) as server:
-            server.starttls()
+            server.starttls(context=ssl.create_default_context())
             server.login(GMAIL_USER, GMAIL_PASSWORD)
 
             # Mail para Rodrigo
@@ -134,7 +141,21 @@ def chat():
 
 @app.after_request
 def private(response):
-    if request.path.startswith(("/crm", "/api/chat")):
+    response.headers.update({
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    })
+    if response.mimetype == "text/html":
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; object-src 'none'; frame-ancestors 'none'; "
+            "base-uri 'none'; form-action 'self'; "
+            f"script-src 'nonce-{g.get('nonce', '')}'; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com"
+        )
+    if request.path.startswith(("/crm", "/api/")):
         response.headers.update({"Cache-Control":"no-store", "X-Frame-Options":"DENY"})
     return response
 
@@ -149,6 +170,8 @@ def crm():
         abort(404)
     if (not auth or auth.type != "basic" or auth.username != "admin" or not secrets.compare_digest(
             (auth.password or "").encode(), password.encode())):
+        if auth and not monti.allow(("login", request.remote_addr), limit=8):
+            return "Esperá un minuto antes de volver a ingresar.", 429
         return "Acceso privado", 401, {"WWW-Authenticate": 'Basic realm="Montana Lab"'}
     token = session.setdefault("csrf", secrets.token_hex(24))
     if request.path == "/crm/monti":
@@ -198,4 +221,4 @@ def crm():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.getenv("PORT",5000)))
+    app.run(host="127.0.0.1", port=int(os.getenv("PORT",5000)))

@@ -24,7 +24,7 @@ body{margin:4vh auto;padding:18px;max-width:1080px;background:#f3eee6;color:#292
 <option>Quiero vender ropa con talles y colores.</option>
 <option>¿Cómo consigo reservas para mi estudio?</option>
 <option>Necesito un software para mi taller.</option></select></label><label>Pregunta de ejemplo<input name="question" maxlength="500" value="¿Cuánto cuesta?"></label><label><input type="checkbox" name="force"> Probar directamente con Gemini</label><br><button value="test">Probar respuesta</button><output id="answer" aria-live="polite"></output><small>La prueba usa los cambios en pantalla. No crea una consulta ni publica el borrador.</small></section></form>
-<script>
+<script nonce="{{ g.nonce }}">
 const form=document.querySelector('form'),cases=document.querySelector('#cases');
 cases.onchange=()=>{if(cases.value){form.question.value=cases.value;form.force.checked=true}};
 const connect=document.querySelector('#connect'),disconnect=document.querySelector('#disconnect');

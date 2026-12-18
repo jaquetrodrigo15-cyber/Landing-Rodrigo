@@ -53,3 +53,22 @@ class MontiTests(unittest.TestCase):
         mock.side_effect=TimeoutError()
         self.assertEqual(self.c.post("/api/chat",json={"message":"otra"}).json["source"],"Gemini sin conexión")
 
+
+    def test_security_headers(self):
+        page = self.c.get("/")
+        nonce = re.search('nonce="([^"]+)"', page.text)[1]
+        self.assertIn("nonce-"+nonce, page.headers["Content-Security-Policy"])
+        self.assertNotIn(nonce, self.c.get("/").text)
+        self.assertEqual(page.headers["X-Frame-Options"], "DENY")
+        self.assertEqual(self.c.get("/crm", auth=self.auth).headers["Cache-Control"], "no-store")
+
+    def test_limits(self):
+        with patch.dict(monti.hits, {}, clear=True), patch("server.GMAIL_PASSWORD",""):
+            for i in range(6):
+                r=self.c.post("/api/contact",json=dict(nombre="Demo",email="test@example.com",mensaje="Test"))
+                self.assertEqual(r.status_code, 200 if i<5 else 429)
+            for i in range(9):
+                r=self.c.get("/crm",auth=("admin","incorrecta"))
+                self.assertEqual(r.status_code,401 if i<8 else 429)
+            self.assertEqual(self.c.get("/crm",auth=self.auth).status_code,200)
+

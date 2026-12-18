@@ -13,7 +13,8 @@ venv/
 env/
 
 # IDE
-.vscode/
+.vscode/*
+!.vscode/launch.json
 .idea/
 
 # OS
@@ -25,3 +26,10 @@ Thumbs.db
 
 instance/
 *.sqlite*
+
+*.dpapi
+.env.*
+*.db
+*.pem
+*.key
+.deps/

@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "CRM y landing · Windows · puerto 5087",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/local_monti.py",
+      "console": "integratedTerminal",
+      "jinja": true
+    },
+    {
+      "name": "Landing local · puerto 5000",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/server.py",
+      "console": "integratedTerminal",
+      "jinja": true
+    }
+  ]
+}

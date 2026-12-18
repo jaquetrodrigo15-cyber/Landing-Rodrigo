@@ -30,7 +30,7 @@ lock = Lock()
 hits = {}
 
 
-def allow(ip):
+def allow(ip, limit=15):
     now = time.monotonic()
     with lock:
         if len(hits) > 2000:
@@ -41,7 +41,7 @@ def allow(ip):
         if end <= now:
             end, count = now + 60, 0
         hits[ip] = end, count + 1
-        return count < 15
+        return count < limit
 
 
 def config(db, slot="live"):
